@@ -8,7 +8,7 @@
 <meta property="og:description" content="Someone sent you a New Year message. Open it with your code.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0}
 html{color-scheme:dark;background:#0a0d33}
@@ -36,12 +36,13 @@ main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:grid
 
 /* Envelope */
 .env{display:block;width:100%;overflow:visible}
-.env .flap{transform-origin:0 8px;transition:transform .3s ease-in}
+.env :is(.flap,.up){transform-origin:0 8px}
+.env .flap{transition:transform .3s ease-in}
 .env .up{transform:scaleY(0);transition:transform .3s ease-out .3s}
 .env .paper{transition:transform .8s ease-out .6s}
 .opened .flap{transform:scaleY(0)}
 .opened .up{transform:scaleY(-.85)}
-.opened .paper{transform:translateY(-74px)}
+.opened .paper{transform:translateY(-46px)}
 .big{display:block;width:min(74vw,330px);margin:26px auto 0;filter:drop-shadow(0 18px 24px #0008);transition:margin .5s}
 .big:not(.opened){animation:nudge 2.6s ease-in-out infinite}
 .big.opened{margin-top:120px}
@@ -66,12 +67,27 @@ main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:grid
 #menu img{width:80px;height:80px;object-fit:cover;border:4px solid #fffaf0;border-radius:4px;transform:rotate(-4deg)}
 .hint{font-style:italic;margin-top:28px}
 
-/* Letter */
-#sheet{position:relative;max-width:540px;margin:22px auto 0;padding:58px clamp(34px,10vw,64px);color:#3a2410;font:500 clamp(23px,6vw,27px)/1.4 Caveat,cursive;animation:unroll 1.3s ease-out}
-#sheet::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 25% 20%,#f8ebcb,#0000 45%),radial-gradient(circle at 80% 75%,#dcc08c,#0000 50%),#ecd9b0;box-shadow:inset 0 0 46px #8a5a24,inset 0 0 10px #5b3510;filter:url(#torn)}
-#sheet p{margin-bottom:16px;white-space:pre-line;overflow-wrap:anywhere}
-#sheet .by{font:400 34px/1.2 "Great Vibes",cursive;margin:26px 0 0}
-@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+/* Letter: the envelope is split in two so the real sheet can slide out between its back and front */
+#stage{--e:min(74vw,330px);position:relative;height:calc(var(--e)*.694);margin-top:26px;transition:margin .5s}
+#stage.opened{margin-top:120px}
+#stage.reading{height:auto;margin-top:26px;transition:none}
+.half{position:absolute;top:0;left:calc(50% - var(--e)/2);width:var(--e);animation:nudge 2.6s ease-in-out infinite}
+.opened .half{animation:none}
+#envBack{z-index:1;filter:drop-shadow(0 18px 24px #0008)}
+#letterEnv{z-index:3}
+.done .half,.done #roll{display:none}
+#sheet{position:absolute;z-index:2;top:0;left:0;right:0;visibility:hidden;max-width:560px;margin:0 auto;padding:54px clamp(34px,10vw,66px) 50px;color:#38200d;text-align:left;font:400 clamp(20px,5.3vw,23px)/1.5 "IM Fell English",Georgia,serif;transform-origin:0 0;outline:0}
+.reading #sheet{position:relative}
+#sheet::before{content:"";position:absolute;inset:0;z-index:-1;filter:url(#torn);box-shadow:inset 0 0 60px #7a4a1a,inset 0 0 14px #4a2809;
+  background:linear-gradient(#0000 32.9%,#6b421a40 33.2%,#fff3 33.6%,#0000 34.4%,#0000 66%,#6b421a40 66.3%,#fff3 66.7%,#0000 67.5%),radial-gradient(circle at 84% 12%,#9a642855,#0000 17%),radial-gradient(circle at 10% 70%,#9a642844,#0000 22%),radial-gradient(circle at 60% 45%,#f3e0b2,#0000 60%),#dcbf87}
+#sheet .date{text-align:center;font-style:italic;font-size:.86em;color:#6b421a}
+#sheet .rule{display:block;width:150px;margin:8px auto 18px}
+#words p{margin-bottom:14px;white-space:pre-line;overflow-wrap:anywhere}
+#words p:first-child::first-letter{float:left;font:400 3.3em/.8 UnifrakturMaguntia,"IM Fell English",serif;color:#8c1a16;padding:.08em .1em 0 0}
+#sheet footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px}
+#by{font:400 34px/1.15 "Great Vibes",cursive;overflow-wrap:anywhere}
+#seal{flex:none;width:76px}
+#roll{position:absolute;left:-1%;right:-1%;top:0;height:28px;border-radius:14px;background:linear-gradient(#a87a3f,#f1dcab 35%,#cfa869 65%,#6f4519);box-shadow:0 7px 12px #0007;opacity:0}
 
 /* Memories */
 .polaroid{background:#fffaf0;color:#3a2410;padding:10px 10px 6px;box-shadow:0 14px 30px #0009;position:relative;font:500 22px/1.3 Caveat,cursive}
@@ -113,6 +129,9 @@ main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:grid
   <linearGradient id="redflap" x2="0" y2="1"><stop stop-color="#f4503f"/><stop offset="1" stop-color="#cf2a22"/></linearGradient>
   <radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop stop-color="#ff8d86"/><stop offset=".25" stop-color="#e01e2b"/><stop offset="1" stop-color="#7d0714"/></radialGradient>
   <filter id="torn" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="tornSmall" x="-5%" y="-8%" width="110%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <radialGradient id="old" r=".75"><stop stop-color="#f3e0b2"/><stop offset=".65" stop-color="#dcbf87"/><stop offset="1" stop-color="#8a5a24"/></radialGradient>
+  <radialGradient id="wax" cx=".38" cy=".3" r=".8"><stop stop-color="#d8443a"/><stop offset=".5" stop-color="#a11b18"/><stop offset="1" stop-color="#5f0a0b"/></radialGradient>
 </defs></svg>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div id="air" aria-hidden="true"></div>
@@ -140,8 +159,17 @@ main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:grid
 
   <section class="view" id="letter" hidden>
     <h2 class="script" tabindex="-1">A letter for you</h2>
-    <button class="big" id="letterEnv" aria-label="Open the letter"></button>
-    <article id="sheet" hidden><div id="words"></div><p class="by" id="by"></p></article>
+    <div id="stage">
+      <div class="half" id="envBack" aria-hidden="true"></div>
+      <article id="sheet" tabindex="-1">
+        <p class="date">The First Day of January, 2027</p>
+        <svg class="rule" viewBox="0 0 150 14" fill="none" stroke="#8c1a16" aria-hidden="true"><path d="M2 7H58M92 7H148M58 7C64 0 70 0 75 7C80 14 86 14 92 7M58 7C64 14 70 14 75 7C80 0 86 0 92 7"/></svg>
+        <div id="words"></div>
+        <footer><p id="by"></p><div id="seal" aria-hidden="true"></div></footer>
+        <div id="roll" aria-hidden="true"></div>
+      </article>
+      <button class="half" id="letterEnv" aria-label="Open the letter"></button>
+    </div>
     <button class="back">← Back</button>
   </section>
 
@@ -173,14 +201,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 /* ---------- Artwork ---------- */
-const envelope = () => `<svg class="env" viewBox="0 0 300 208" aria-hidden="true">
-  <rect y="8" width="300" height="200" rx="7" fill="#8d1413"/>
-  <path class="up" d="M3 8L139 124Q150 132 161 124L297 8Z" fill="url(#red)"/>
-  <g class="paper"><rect x="18" y="22" width="264" height="150" rx="3" fill="#f3e3bd"/><path d="M150 72c-9-15-28-4-19 10 5 8 19 17 19 17s14-9 19-17c9-14-10-25-19-10Z" fill="none" stroke="#b5432f" stroke-width="3"/></g>
-  <path d="M0 8L150 122L300 8V201Q300 208 293 208H7Q0 208 0 201Z" fill="url(#red)"/>
-  <path d="M3 205L126 111M297 205L174 111" stroke="#8d1413" stroke-width="2" opacity=".7"/>
-  <path class="flap" d="M3 8H297L161 124Q150 132 139 124Z" fill="url(#redflap)" stroke="#8d1413" stroke-width="1.5"/>
-</svg>`;
+const svg = (inside) => `<svg class="env" viewBox="0 0 300 208" aria-hidden="true">${inside}</svg>`;
+const envBack = `<path d="M0 8H300V201Q300 208 293 208H7Q0 208 0 201Z" fill="#7d100f"/>
+  <path class="up" d="M0 8H300L161 124Q150 132 139 124Z" fill="#a81c18" stroke="#7d100f"/>`;
+const envPaper = `<g class="paper"><rect x="20" y="24" width="260" height="146" fill="url(#old)" filter="url(#tornSmall)"/><path d="M118 40H182M46 54q8-6 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 14 0M46 68q8-6 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 14 0M46 82q8-6 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 14 0" fill="none" stroke="#5b3510" stroke-width="1.6" opacity=".65"/></g>`;
+const envFront = `<path d="M0 8L150 122L300 8V201Q300 208 293 208H7Q0 208 0 201Z" fill="url(#red)"/>
+  <path d="M3 205L126 104M297 205L174 104" stroke="#8d1413" stroke-width="2" opacity=".7"/>
+  <path class="flap" d="M0 8H300L161 124Q150 132 139 124Z" fill="url(#redflap)" stroke="#8d1413" stroke-width="1.5"/>`;
+const envelope = () => svg(envBack + envPaper + envFront);
 
 const vinyl = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#0b0b12"/><g fill="none" stroke="#3b3b4c"><circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="35"/><circle cx="50" cy="50" r="28"/></g><path d="M50 50L22 12A47 47 0 0 1 42 4Z" fill="#fff" opacity=".18"/><circle cx="50" cy="50" r="18" fill="#c22336"/><circle cx="50" cy="50" r="3" fill="#0b0b12"/></svg>`;
 
@@ -211,7 +239,9 @@ const bouquet = `<svg viewBox="0 0 300 400" aria-hidden="true">
   <g fill="#7d9cc4" stroke="#54719a" stroke-width="1.5"><path d="M150 296C110 262 84 282 96 302C104 318 134 310 150 296Z"/><path d="M150 296C190 262 216 282 204 302C196 318 166 310 150 296Z"/><path d="M146 300L112 362L130 356L138 368L154 304ZM154 300L188 362L170 356L162 368L148 304Z"/><rect x="138" y="284" width="24" height="24" rx="8"/></g>
 </svg>`;
 
-$('envelope').innerHTML = $('letterEnv').innerHTML = envelope();
+$('envelope').innerHTML = envelope();
+$('envBack').innerHTML = svg(envBack);
+$('letterEnv').innerHTML = svg(envFront);
 $('bouquet').innerHTML = bouquet;
 const bulbs = ['#ff6b8b', '#ffd35c', '#7ec8ff', '#b78bff', '#7dffb0'];
 for (let i = 0; i < Math.min(30, innerWidth / 42); i++) { const b = el('i'); b.style.cssText = `--c:${bulbs[i % 5]};animation-delay:${-i * .5}s`; $('lights').append(b); }
@@ -304,7 +334,9 @@ $('form').onsubmit = async (e) => {
 function build({ to, from, message, photos, notes, song, pass }) {
   $('title').textContent = `Happy New Year, ${to}!`;
   $('words').replaceChildren(...message.split(/\n\s*\n/).map((t) => el('p', { textContent: t })));
-  $('by').textContent = `With love, ${from} ♡`;
+  $('by').textContent = `With love, ${from}`;
+  $('seal').innerHTML = '<svg viewBox="0 0 80 80"><path d="M40 3c9-3 13 5 21 7s14 8 13 16 6 13 2 21-9 11-14 17-12 13-21 11-17 3-24-3-13-11-13-20-4-16 1-23 7-15 15-18 12-6 20-8Z" fill="url(#wax)"/><circle cx="40" cy="40" r="24" fill="none" stroke="#5f0a0b" stroke-width="2.5"/><circle cx="40" cy="41.5" r="24" fill="none" stroke="#e8695e" opacity=".5"/><text x="40" y="52" text-anchor="middle" font-family="UnifrakturMaguntia,serif" font-size="34" fill="#5f0a0b"></text></svg>';
+  $('seal').querySelector('text').textContent = [...from][0].toUpperCase();
   notes.forEach((n, i) => { const p = el('p', { textContent: n }); p.style.animationDelay = `${.4 + i * .35}s`; $(i % 2 ? 'right' : 'left').append(p); });
 
   const item = (label, html, open) => { const pic = el('span', { className: 'pic', innerHTML: html }); const b = el('button', { onclick: open }, pic, label); $('menu').append(el('li', {}, b)); return pic; };
@@ -320,19 +352,52 @@ function build({ to, from, message, photos, notes, song, pass }) {
 }
 
 /* ---------- Letter ---------- */
+const stage = $('stage'), sheet = $('sheet'), roll = $('roll');
+let moves = [];
+const move = (node, frames, options) => { const a = node.animate(frames, { fill: 'both', ...options }); moves.push(a); return a.finished.catch(() => {}); };
+const place = (x, y, k) => `translate(${x}px,${y}px) scale(${k})`;
+
 function openLetter() {
-  $('sheet').hidden = true;
-  $('letterEnv').hidden = false;
-  $('letterEnv').classList.remove('opened');
+  run++;
+  for (const a of moves) a.cancel();
+  moves = [];
+  stage.className = sheet.style.visibility = '';
+  $('letterEnv').disabled = false;
   go('letter');
 }
+
+// The same sheet is used throughout: it slides out folded, grows to full size, then unrolls.
 $('letterEnv').onclick = async () => {
-  const mine = ++run;
-  $('letterEnv').classList.add('opened');
-  await wait(1700);
-  if (mine !== run) return;
-  $('letterEnv').hidden = true;
-  $('sheet').hidden = false;
+  const mine = ++run, front = $('letterEnv'), back = $('envBack');
+  front.disabled = true;
+  stage.classList.add('opened');
+  if (!calm) {
+    await wait(650);
+    if (mine !== run) return;
+    const unit = front.offsetWidth / 300, H = sheet.offsetHeight, k = 260 * unit / sheet.offsetWidth;
+    const x = front.offsetLeft + 20 * unit - sheet.offsetLeft, fold = Math.min(H, 146 * unit / k);
+    const show = (h) => `inset(-30px -30px ${H - h}px -30px)`;
+    sheet.style.visibility = 'visible';
+    await move(sheet, [{ transform: place(x, 24 * unit, k), clipPath: show(fold) }, { transform: place(x, -22 * unit, k), clipPath: show(fold) }], { duration: 850, easing: 'ease-out' });
+    if (mine !== run) return;
+
+    // Switch to the reading layout and carry on from exactly where everything was on screen.
+    const oldEnv = front.getBoundingClientRect(), oldSheet = sheet.getBoundingClientRect();
+    moves.pop().cancel();
+    stage.classList.add('reading');
+    const env = front.getBoundingClientRect(), now = sheet.getBoundingClientRect();
+    const dy = oldEnv.top - env.top;
+    for (const half of [back, front]) move(half, [{ transform: `translateY(${dy}px)`, opacity: 1 }, { transform: `translateY(${dy + 170}px)`, opacity: 0 }], { duration: 800, easing: 'ease-in' });
+    const start = place(oldSheet.left - now.left, oldSheet.top - now.top, k), end = place(0, 0, 1);
+    move(roll, [{ top: `${fold - 28}px`, opacity: 1 }, { top: `${fold - 28}px`, opacity: 1, offset: .4 }, { top: `${H - 30}px`, opacity: 1, offset: .93 }, { top: `${H - 30}px`, opacity: 0 }], { duration: 2600 });
+    await move(sheet, [{ transform: start, clipPath: show(fold), easing: 'ease-in-out' }, { transform: end, clipPath: show(fold), offset: .4 }, { transform: end, clipPath: show(H - 2), offset: .93 }, { transform: end, clipPath: show(H + 30) }], { duration: 2600 });
+    if (mine !== run) return;
+    for (const a of moves) a.cancel();
+    moves = [];
+  }
+  stage.classList.add('reading', 'done');
+  sheet.style.visibility = 'visible';
+  sheet.focus({ preventScroll: true });
 };
 
 /* ---------- Memories ---------- */
