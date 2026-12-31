@@ -1,0 +1,9 @@
+{
+  "name": "new-year-message",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "test": "node --test test/gift.test.mjs"
+  }
+}
