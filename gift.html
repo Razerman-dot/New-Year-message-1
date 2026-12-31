@@ -8,139 +8,366 @@
 <meta property="og:description" content="Someone sent you a New Year message. Open it with your code.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;color-scheme:dark;background:#4a0d2b;color:#fff3e2;font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
-button{font:600 17px Figtree,system-ui,sans-serif;cursor:pointer}
-button:focus-visible{outline:3px solid #fff3e2;outline-offset:4px}
+html{color-scheme:dark;background:#0a0d33}
+body{margin:0;min-height:100vh;min-height:100dvh;color:#f5e6c0;font:600 19px/1.5 "Cormorant Garamond",Georgia,serif;overflow-x:hidden;background:radial-gradient(circle at 50% 35%,#2a2f7c,#12164a 55%,#080a2b) fixed}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+p,h1,h2,figure,ul{margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:is(button,input,a):focus-visible{outline:3px solid #fff3c9;outline-offset:4px;border-radius:10px}
+
+#sky,#air{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#air{overflow:hidden}
+.balloon{position:absolute;bottom:-150px;animation:float linear infinite}
+.balloon svg{display:block;animation:sway 4s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(calc(-100vh - 320px))}}
+@keyframes sway{from{transform:translateX(-14px) rotate(-4deg)}to{transform:translateX(14px) rotate(4deg)}}
+#lights{position:fixed;inset:0 0 auto;height:22px;display:flex;justify-content:space-around;border-top:2px solid #6b5a2c;pointer-events:none;z-index:3;overflow:hidden}
+#lights i{width:9px;height:13px;border-radius:40% 40% 50% 50%;background:var(--c);box-shadow:0 0 12px 3px var(--c);animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+
+main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:56px 16px 48px;text-align:center}
+.view{width:100%;max-width:900px;animation:appear .7s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(18px)}}
+.script{font:400 clamp(40px,11vw,68px)/1.15 "Great Vibes",cursive;color:#ffdf8a;text-shadow:0 0 18px #ffb93b99,0 0 3px #ffb93b;overflow-wrap:anywhere;outline:0;padding:0 .1em}
+.back{display:inline-block;margin-top:30px;border:1px solid #c9a95c;border-radius:99px;padding:9px 26px;min-height:46px;background:#0b0e36}
+
+/* Envelope */
+.env{display:block;width:100%;overflow:visible}
+.env .flap{transform-origin:0 8px;transition:transform .3s ease-in}
+.env .up{transform:scaleY(0);transition:transform .3s ease-out .3s}
+.env .paper{transition:transform .8s ease-out .6s}
+.opened .flap{transform:scaleY(0)}
+.opened .up{transform:scaleY(-.85)}
+.opened .paper{transform:translateY(-74px)}
+.big{display:block;width:min(74vw,330px);margin:26px auto 0;filter:drop-shadow(0 18px 24px #0008);transition:margin .5s}
+.big:not(.opened){animation:nudge 2.6s ease-in-out infinite}
+.big.opened{margin-top:120px}
+@keyframes nudge{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.03)}}
+
+/* Lock */
+#lock form{max-width:320px;margin:26px auto 0}
+#lock label{display:block;margin-bottom:8px;font-size:21px}
+#code{width:100%;min-height:56px;border:2px solid #d9b65f;border-radius:14px;background:#090c30;color:#fff3c9;text-align:center;text-transform:uppercase;letter-spacing:.14em;font:600 26px ui-monospace,Consolas,monospace}
+.gold{width:100%;min-height:50px;margin-top:12px;border-radius:99px;background:linear-gradient(#ffe6a1,#e2ae45);color:#2a1a04;font-weight:700}
+.gold:disabled{opacity:.6}
+#error{margin:14px auto 0;max-width:340px;color:#ffc9b8}
+#error:empty{display:none}
+
+/* Menu */
+#year{font-variant-numeric:lining-nums;font-size:clamp(84px,24vw,132px);font-weight:700;line-height:1;background:linear-gradient(100deg,#a87625,#ffe9a8 35%,#d49a3a 60%,#fff0bd);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #ffb93b55);margin:6px 0 30px}
+#menu{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 26px;list-style:none}
+#menu button{width:104px;transition:transform .2s}
+#menu button:hover{transform:translateY(-6px)}
+#menu .pic{display:grid;place-items:center;height:92px;margin-bottom:8px}
+#menu .pic>*{max-width:92px;max-height:92px}
+#menu img{width:80px;height:80px;object-fit:cover;border:4px solid #fffaf0;border-radius:4px;transform:rotate(-4deg)}
+.hint{font-style:italic;margin-top:28px}
+
+/* Letter */
+#sheet{position:relative;max-width:540px;margin:22px auto 0;padding:58px clamp(34px,10vw,64px);color:#3a2410;font:500 clamp(23px,6vw,27px)/1.4 Caveat,cursive;animation:unroll 1.3s ease-out}
+#sheet::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 25% 20%,#f8ebcb,#0000 45%),radial-gradient(circle at 80% 75%,#dcc08c,#0000 50%),#ecd9b0;box-shadow:inset 0 0 46px #8a5a24,inset 0 0 10px #5b3510;filter:url(#torn)}
+#sheet p{margin-bottom:16px;white-space:pre-line;overflow-wrap:anywhere}
+#sheet .by{font:400 34px/1.2 "Great Vibes",cursive;margin:26px 0 0}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+
+/* Memories */
+.polaroid{background:#fffaf0;color:#3a2410;padding:10px 10px 6px;box-shadow:0 14px 30px #0009;position:relative;font:500 22px/1.3 Caveat,cursive}
+.polaroid::before{content:"";position:absolute;top:-11px;left:50%;width:44%;height:22px;margin-left:-22%;background:#e9a9b4cc;transform:rotate(-2deg)}
+.polaroid img{display:block;width:100%;object-fit:cover}
+.polaroid figcaption{padding:6px 2px;min-height:40px;overflow-wrap:anywhere}
+#show{position:fixed;inset:0;z-index:2;display:grid;place-items:center;background:#1c0a10f0;width:100%;border-radius:0}
+#show .polaroid{width:min(80vw,62vh,440px);animation:drop .8s cubic-bezier(.2,.9,.3,1.1)}
+#show img{max-height:62vh}
+#show small{position:absolute;bottom:24px;left:0;right:0;font-size:17px;color:#f5e6c0}
+@keyframes drop{from{opacity:0;transform:rotate(-10deg) scale(.7)}}
+#wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,170px));justify-content:center;gap:30px 18px;margin-top:36px}
+@media(max-width:520px){#wall{grid-template-columns:1fr 1fr;gap:26px 14px}}
+#wall img{aspect-ratio:1}
+#wall .polaroid:nth-child(odd){transform:rotate(-3deg)}
+#wall .polaroid:nth-child(even){transform:rotate(2.5deg)}
+
+/* Flowers */
+#garden{display:grid;grid-template-columns:1fr minmax(240px,330px) 1fr;gap:20px;align-items:center;margin-top:18px}
+.notes{display:grid;gap:14px}
+.notes p{background:#fffaf0;color:#3a2410;border-radius:8px;padding:12px 16px;line-height:1.35;overflow-wrap:anywhere;animation:appear .7s ease-out backwards}
+#bouquet svg{display:block;width:100%;max-width:330px;margin:auto;animation:sway 5s ease-in-out infinite alternate;transform-origin:50% 90%}
+@media(max-width:720px){#garden{grid-template-columns:1fr 1fr;gap:14px}#bouquet{grid-column:1/-1;grid-row:1}.notes{align-self:start}}
+
+@media(max-width:360px){#garden{grid-template-columns:1fr}}
+
+/* Song */
+#player{max-width:520px;margin:26px auto 0;padding:26px 18px;border:1px solid #6e74c4;border-radius:14px;background:#0d1040cc}
+#player iframe{display:block;width:100%;border:0;border-radius:12px}
+#player .vinyl{width:130px;margin:0 auto 20px;animation:spin 6s linear infinite}
+#player a{display:inline-block;margin-top:14px;color:#ffdf8a}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.balloon{display:none}}
 </style>
 </head>
 <body>
-<style>
-#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-main{min-height:100%;display:grid;place-items:center;padding:24px 16px 48px;background:linear-gradient(#2b0720,#6d1537 70%,#a52a3f)}
-#start{text-align:center;width:100%;max-width:480px}
-#start h1{font-size:clamp(36px,10vw,52px)}
-#start p{margin:12px 0 0}
-#box{display:block;width:min(82vw,350px);margin:8px auto 0;padding:0;border:0;background:none;border-radius:24px;animation:bob 2.4s ease-in-out infinite}
-#box svg{display:block;width:100%;overflow:visible}
-#lid{transition:transform .8s cubic-bezier(.2,.8,.3,1),opacity .8s}
-.open #lid{transform:translate(70px,-240px) rotate(32deg);opacity:0}
-.open #box{animation:none}
-#glow{opacity:0;transition:opacity .5s}.open #glow{opacity:1}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
-.cta{display:inline-block;background:#ffc64d;color:#3a0a22;border:0;border-radius:99px;padding:13px 28px;min-height:48px}
-#start .cta{margin-top:12px}
-#lock{max-width:320px;margin:16px auto 0}
-#lock label{display:block;font-weight:600;margin-bottom:6px}
-#code{width:100%;min-height:56px;border:2px solid #ffc64d;border-radius:14px;background:#2b0720;color:#fff3e2;text-align:center;text-transform:uppercase;letter-spacing:.14em;font:600 26px ui-monospace,Consolas,monospace}
-#code:focus-visible{outline:3px solid #fff3e2;outline-offset:3px}
-#lock .cta{width:100%}
-#lock .cta:disabled{opacity:.6}
-#start #error{margin-top:12px;font-weight:600;color:#ffdc85}
-#error:empty{display:none}
-</style>
-<main>
-<section id="start">
-  <h1 id="forName">This one is for you</h1>
-  <p id="fromName">You have a New Year gift.</p>
-  <button id="box" aria-label="Open the gift box">
-    <svg viewBox="0 0 340 320" aria-hidden="true">
-      <defs>
-        <linearGradient id="g1" x2="1"><stop stop-color="#ff7d61"/><stop offset="1" stop-color="#e84c4f"/></linearGradient>
-        <linearGradient id="g2" x2="1"><stop stop-color="#ffdc85"/><stop offset="1" stop-color="#f2a92e"/></linearGradient>
-        <linearGradient id="g3" y1="1" x2="0" y2="0"><stop stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>
-      </defs>
-      <ellipse cx="180" cy="302" rx="140" ry="13" fill="#3a0a22" opacity=".5"/>
-      <path id="glow" d="M62 150L0-60H340L278 150Z" fill="url(#g3)"/>
-      <path d="M52 144H288V286Q288 300 274 300H66Q52 300 52 286Z" fill="url(#g1)"/>
-      <path d="M222 144H288V286Q288 300 274 300H222Z" fill="#b92f42" opacity=".45"/>
-      <path d="M52 144H288V160H52Z" fill="#8f1f38" opacity=".5"/>
-      <path d="M148 144H192V300H148Z" fill="url(#g2)"/>
-      <g id="lid">
-        <path d="M170 98C130 18 58 24 70 66C78 96 130 100 170 98Z" fill="url(#g2)"/>
-        <path d="M170 98C210 18 282 24 270 66C262 96 210 100 170 98Z" fill="#f2a92e"/>
-        <path d="M158 92C130 54 92 50 94 66C98 82 130 90 158 92ZM182 92C210 54 248 50 246 66C242 82 210 90 182 92Z" fill="#b8691b"/>
-        <rect x="38" y="98" width="264" height="50" rx="9" fill="url(#g1)"/>
-        <path d="M226 98H293Q302 98 302 107V139Q302 148 293 148H226Z" fill="#b92f42" opacity=".4"/>
-        <path d="M146 98H194V148H146Z" fill="url(#g2)"/>
-        <rect x="150" y="78" width="40" height="30" rx="11" fill="#ffe3a0"/>
-      </g>
-    </svg>
-  </button>
-  <form id="lock">
-    <label for="code">Enter your code</label>
-    <input id="code" maxlength="12" required autocomplete="off" autocapitalize="characters" spellcheck="false">
-    <button class="cta" id="go">Open your gift</button>
-  </form>
-  <p id="error" role="alert"></p>
-</section>
-
-<style>
-#card{width:100%;max-width:520px;background:#fff6e8;color:#3a0a22;border-radius:20px;overflow:hidden;box-shadow:0 24px 0 -12px #3a0a2266;animation:rise .8s cubic-bezier(.2,.8,.3,1)}
-@keyframes rise{from{transform:translateY(80px) scale(.92);opacity:0}}
-#card header{background:#e84c4f;color:#fff;text-align:center;padding:28px 20px 24px}
-#card header b{display:block;font:600 clamp(84px,25vw,128px)/.95 Fraunces,Georgia,serif;color:#ffe3a0}
-#card h2{font-size:clamp(28px,7vw,36px)}
-#msg{padding:26px 24px 28px}
-#msg p{margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere}
-#msg p.by{font:600 24px/1.2 Fraunces,Georgia,serif;margin:20px 0 22px}
-#msg .cta{width:100%}
-</style>
-<article id="card" hidden>
-  <header><b>2027</b><h2 id="hi" tabindex="-1" style="outline:0">Happy New Year</h2></header>
-  <div id="msg">
-    <div id="words"></div>
-    <p class="by" id="by"></p>
-    <button class="cta" id="more">More fireworks</button>
-  </div>
-</article>
-</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="red" x2=".6" y2="1"><stop stop-color="#ef4336"/><stop offset="1" stop-color="#b81d1a"/></linearGradient>
+  <linearGradient id="redflap" x2="0" y2="1"><stop stop-color="#f4503f"/><stop offset="1" stop-color="#cf2a22"/></linearGradient>
+  <radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop stop-color="#ff8d86"/><stop offset=".25" stop-color="#e01e2b"/><stop offset="1" stop-color="#7d0714"/></radialGradient>
+  <filter id="torn" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
 <canvas id="sky" aria-hidden="true"></canvas>
-<script>
-{
-const $=i=>document.getElementById(i),c=$('sky'),x=c.getContext('2d');
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const cols=['#ffc64d','#ff7d61','#fff3e2','#ff9ecb','#7fe0d2'];
-let bits=[],on=false,opened=false;
-const size=()=>{const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;x.setTransform(d,0,0,d,0,0)};
-size();addEventListener('resize',size);
-const burst=(px,py)=>{const k=cols[Math.random()*cols.length|0];
-  for(let i=0;i<60;i++){const a=Math.random()*6.283,s=1+Math.random()*5;
-    bits.push({x:px,y:py,a:Math.cos(a)*s,b:Math.sin(a)*s,l:1,k:i%4?k:'#fff3e2',r:1.5+Math.random()*2.5})}
-  if(!on){on=true;requestAnimationFrame(tick)}};
-const tick=()=>{x.clearRect(0,0,innerWidth,innerHeight);
-  for(const p of bits){p.x+=p.a;p.y+=p.b;p.a*=.975;p.b=p.b*.975+.05;p.l-=.013;
-    x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.k;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}
-  x.globalAlpha=1;bits=bits.filter(p=>p.l>0);
-  if(bits.length)requestAnimationFrame(tick);else{on=false;x.clearRect(0,0,innerWidth,innerHeight)}};
-const show=n=>{if(calm)return;for(let i=0;i<n;i++)setTimeout(()=>burst(innerWidth*(.12+Math.random()*.76),innerHeight*(.1+Math.random()*.45)),i*260)};
-const open=()=>{if(opened)return;opened=true;$('start').classList.add('open');show(8);
-  setTimeout(()=>{$('start').hidden=true;$('card').hidden=false;$('hi').focus({preventScroll:true});scrollTo(0,0)},calm?0:1000)};
-const gift=location.hash.slice(1);
-addEventListener('hashchange',()=>location.reload());
-const api=async body=>{let r;
-  try{r=await fetch('/api/gift',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gift,...body})})}
-  catch{throw Error('No connection. Check your internet and try again.')}
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw Object.assign(Error(d.error||'Something went wrong. Try again.'),{status:r.status});
-  return d};
-api({action:'names'}).then(({to,from})=>{$('forName').textContent=to+', this one is for you';$('fromName').textContent=from+' sent you a New Year gift.'})
-  .catch(e=>{$('error').textContent=e.message;if(e.status===404)$('lock').hidden=true});
-$('box').onclick=()=>{if($('lock').hidden)return;$('code').value.trim()?$('lock').requestSubmit():$('code').focus()};
-$('lock').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;
-  $('error').textContent='';$('go').disabled=true;$('go').textContent='Opening…';
-  try{const d=await api({action:'open',code:$('code').value});
-    $('hi').textContent='Happy New Year, '+d.to;$('by').textContent='With love, '+d.from;
-    $('words').replaceChildren(...d.message.split(/\n\s*\n/).map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
-    open()}
-  catch(err){$('error').textContent=err.message;$('go').disabled=false;$('go').textContent='Open your gift';$('code').select()}};
-$('more').onclick=()=>show(6);
+<div id="air" aria-hidden="true"></div>
+<div id="lights" aria-hidden="true"></div>
+<main>
+  <section class="view" id="lock">
+    <h1 class="script" id="hello">Happy New Year!</h1>
+    <p id="fromName">Someone sent you a gift.</p>
+    <button class="big" id="envelope" aria-label="Open the envelope"></button>
+    <form id="form">
+      <label for="code">Enter your code to open it</label>
+      <input id="code" maxlength="12" required autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="gold" id="go">Open</button>
+    </form>
+    <p id="error" role="alert"></p>
+  </section>
+
+  <section class="view" id="hub" hidden>
+    <p>Welcoming 2027 with you</p>
+    <h1 class="script" id="title" tabindex="-1"></h1>
+    <p id="year">2027</p>
+    <ul id="menu"></ul>
+    <p class="hint">Tap one to open ♡</p>
+  </section>
+
+  <section class="view" id="letter" hidden>
+    <h2 class="script" tabindex="-1">A letter for you</h2>
+    <button class="big" id="letterEnv" aria-label="Open the letter"></button>
+    <article id="sheet" hidden><div id="words"></div><p class="by" id="by"></p></article>
+    <button class="back">← Back</button>
+  </section>
+
+  <section class="view" id="memories" hidden>
+    <h2 class="script" tabindex="-1">Our little memories</h2>
+    <p id="memoryNote">The moments we carry into the new year</p>
+    <div id="wall"></div>
+    <button class="back">← Back</button>
+  </section>
+
+  <section class="view" id="flowers" hidden>
+    <h2 class="script" tabindex="-1">New Year flowers for you</h2>
+    <div id="garden"><div class="notes" id="left"></div><div id="bouquet"></div><div class="notes" id="right"></div></div>
+    <button class="back">← Back</button>
+  </section>
+
+  <section class="view" id="song" hidden>
+    <h2 class="script" tabindex="-1">Our song for the new year</h2>
+    <div id="player"></div>
+    <button class="back">← Back</button>
+  </section>
+</main>
+<button id="show" hidden></button>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+/* ---------- Artwork ---------- */
+const envelope = () => `<svg class="env" viewBox="0 0 300 208" aria-hidden="true">
+  <rect y="8" width="300" height="200" rx="7" fill="#8d1413"/>
+  <path class="up" d="M3 8L139 124Q150 132 161 124L297 8Z" fill="url(#red)"/>
+  <g class="paper"><rect x="18" y="22" width="264" height="150" rx="3" fill="#f3e3bd"/><path d="M150 72c-9-15-28-4-19 10 5 8 19 17 19 17s14-9 19-17c9-14-10-25-19-10Z" fill="none" stroke="#b5432f" stroke-width="3"/></g>
+  <path d="M0 8L150 122L300 8V201Q300 208 293 208H7Q0 208 0 201Z" fill="url(#red)"/>
+  <path d="M3 205L126 111M297 205L174 111" stroke="#8d1413" stroke-width="2" opacity=".7"/>
+  <path class="flap" d="M3 8H297L161 124Q150 132 139 124Z" fill="url(#redflap)" stroke="#8d1413" stroke-width="1.5"/>
+</svg>`;
+
+const vinyl = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#0b0b12"/><g fill="none" stroke="#3b3b4c"><circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="35"/><circle cx="50" cy="50" r="28"/></g><path d="M50 50L22 12A47 47 0 0 1 42 4Z" fill="#fff" opacity=".18"/><circle cx="50" cy="50" r="18" fill="#c22336"/><circle cx="50" cy="50" r="3" fill="#0b0b12"/></svg>`;
+
+function flower(x, y, r, color, kind) {
+  let s = '';
+  if (kind === 'rose') {
+    for (const [k, o] of [[1, 1], [.74, .8], [.48, .62], [.24, .45]])
+      for (let i = 0; i < 6; i++) { const a = i * 60 + k * 90; s += `<ellipse cx="${r * k * .5}" rx="${r * k * .62}" ry="${r * k * .5}" fill="${color}" transform="rotate(${a})" style="filter:brightness(${1.25 - o * .3})"/>`; }
+    return `<g transform="translate(${x} ${y})">${s}<circle r="${r * .1}" fill="#5c1420"/></g>`;
+  }
+  const n = kind === 'daisy' ? 12 : 6;
+  for (let i = 0; i < n; i++) s += `<ellipse cx="${r * .62}" rx="${r * .42}" ry="${r * (n === 12 ? .15 : .32)}" fill="${color}" stroke="#0002" transform="rotate(${i * 360 / n})"/>`;
+  return `<g transform="translate(${x} ${y})">${s}<circle r="${r * .27}" fill="${kind === 'daisy' ? '#6b3d14' : '#f7d56b'}"/></g>`;
+}
+const leaf = (x, y, a, k = 1) => `<path d="M0 0C14-16 14-40 0-58C-14-40-14-16 0 0Z" fill="${k > 1 ? '#5d7d45' : '#7f9c5c'}" transform="translate(${x} ${y}) rotate(${a}) scale(${k})"/>`;
+const bouquet = `<svg viewBox="0 0 300 400" aria-hidden="true">
+  <g stroke="#5d7d45" stroke-width="6" stroke-linecap="round"><path d="M150 290L128 392M150 290L144 396M150 290L160 396M150 290L178 390"/></g>
+  <path d="M20 120L98 34L214 26L284 132L172 306H132Z" fill="#e8cf9f"/>
+  <path d="M20 120L98 34L120 90Z" fill="#f6e6c2"/><path d="M284 132L214 26L190 88Z" fill="#d9bb84"/>
+  ${leaf(80, 110, -38, 1.2)}${leaf(120, 80, -12, 1.2)}${leaf(182, 78, 14, 1.2)}${leaf(226, 112, 40, 1.2)}${leaf(60, 150, -66)}${leaf(242, 152, 66)}${leaf(150, 72, 0)}
+  ${flower(150, 58, 22, '#f0a03c', 'daisy')}${flower(98, 78, 23, '#fff3dd', 'plain')}${flower(204, 74, 25, '#8fb4e0', 'plain')}
+  ${flower(66, 122, 25, '#ef8a5b', 'plain')}${flower(236, 122, 25, '#fff3dd', 'daisy')}
+  ${flower(122, 112, 34, '#e0574a', 'rose')}${flower(182, 116, 36, '#f2a0a8', 'rose')}
+  ${flower(92, 160, 27, '#f6c445', 'daisy')}${flower(150, 160, 30, '#fffaf0', 'daisy')}${flower(212, 162, 29, '#d63d3d', 'rose')}
+  ${flower(122, 198, 23, '#8fb4e0', 'plain')}${flower(178, 200, 24, '#f0a03c', 'plain')}
+  <path d="M46 150L132 306H172L262 166L176 226L150 214L122 226Z" fill="#f1dcae"/>
+  <path d="M46 150L132 306H150V214L122 226Z" fill="#fff" opacity=".22"/>
+  <g fill="#7d9cc4" stroke="#54719a" stroke-width="1.5"><path d="M150 296C110 262 84 282 96 302C104 318 134 310 150 296Z"/><path d="M150 296C190 262 216 282 204 302C196 318 166 310 150 296Z"/><path d="M146 300L112 362L130 356L138 368L154 304ZM154 300L188 362L170 356L162 368L148 304Z"/><rect x="138" y="284" width="24" height="24" rx="8"/></g>
+</svg>`;
+
+$('envelope').innerHTML = $('letterEnv').innerHTML = envelope();
+$('bouquet').innerHTML = bouquet;
+const bulbs = ['#ff6b8b', '#ffd35c', '#7ec8ff', '#b78bff', '#7dffb0'];
+for (let i = 0; i < Math.min(30, innerWidth / 42); i++) { const b = el('i'); b.style.cssText = `--c:${bulbs[i % 5]};animation-delay:${-i * .5}s`; $('lights').append(b); }
+for (let i = 0; i < (innerWidth < 720 ? 5 : 9); i++) {
+  const b = el('div', { className: 'balloon', innerHTML: '<svg viewBox="0 0 60 120"><path d="M30 76Q22 96 31 118" fill="none" stroke="#c9a95c"/><ellipse cx="30" cy="36" rx="27" ry="34" fill="url(#ball)"/><path d="M25 76L30 69L35 76Z" fill="#8f0d1a"/></svg>' });
+  const time = 16 + Math.random() * 14, edge = Math.random() * 20;
+  b.style.cssText = `left:${i % 2 ? 78 + edge : edge - 4}%;width:${30 + Math.random() * 28}px;animation-duration:${time}s;animation-delay:${-Math.random() * time}s`;
+  $('air').append(b);
+}
+
+/* ---------- Fireworks and confetti ---------- */
+const c = $('sky'), x = c.getContext('2d');
+const colors = ['#ffd35c', '#ff7dc0', '#7ec8ff', '#7dffb0', '#c39bff', '#ff8a65'];
+let W, H, sparks = [], rockets = [], next = 0, last = 0;
+const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); };
+size(); addEventListener('resize', size);
+const confetti = Array.from({ length: innerWidth < 720 ? 28 : 55 }, () => ({ x: Math.random(), y: Math.random(), v: .03 + Math.random() * .05, r: Math.random() * 6, k: colors[Math.random() * 6 | 0] }));
+const launch = () => rockets.push({ x: W * (.08 + Math.random() * .84), y: H, to: H * (.1 + Math.random() * .4), k: colors[Math.random() * 6 | 0] });
+function burst(r) {
+  for (let i = 0; i < 70; i++) { const a = Math.random() * 6.283, s = 40 + Math.random() * 130; sparks.push({ x: r.x, y: r.y, a: Math.cos(a) * s, b: Math.sin(a) * s, l: 1, k: i % 5 ? r.k : '#fff6d8' }); }
+}
+function frame(t) {
+  const dt = Math.min((t - last) / 1000, .05); last = t;
+  x.clearRect(0, 0, W, H);
+  if (t > next) { launch(); next = t + 700 + Math.random() * 1100; }
+  rockets = rockets.filter((r) => { r.y -= H * .6 * dt; x.fillStyle = r.k; for (let i = 0; i < 6; i++) { x.globalAlpha = 1 - i / 6; x.fillRect(r.x, r.y + i * 9, 2, 5); } if (r.y > r.to) return true; burst(r); return false; });
+  x.lineWidth = 1.8;
+  sparks = sparks.filter((p) => {
+    const drag = 1 - 1.3 * dt; p.a *= drag; p.b = p.b * drag + 34 * dt; p.x += p.a * dt; p.y += p.b * dt; p.l -= .55 * dt;
+    if (p.l <= 0) return false;
+    x.globalAlpha = p.l; x.strokeStyle = p.k; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - p.a * .09, p.y - p.b * .09); x.stroke(); return true;
+  });
+  x.globalAlpha = .85;
+  for (const f of confetti) { f.y += f.v * dt; f.r += 2 * dt; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } x.save(); x.translate(f.x * W + Math.sin(f.r) * 12, f.y * H); x.rotate(f.r); x.fillStyle = f.k; x.fillRect(-2, -3, 4, 6); x.restore(); }
+  x.globalAlpha = 1;
+  requestAnimationFrame(frame);
+}
+if (!calm) requestAnimationFrame(frame);
+
+/* ---------- Server ---------- */
+const gift = location.hash.slice(1);
+addEventListener('hashchange', () => location.reload());
+async function api(body) {
+  let r;
+  try { r = await fetch('/api/gift', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ gift, ...body }) }); }
+  catch { throw new Error('No connection. Check your internet and try again.'); }
+  if (r.ok) return r;
+  const d = await r.json().catch(() => ({}));
+  throw Object.assign(new Error(d.error || 'Something went wrong. Try again.'), { status: r.status });
+}
+
+/* ---------- Moving between views ---------- */
+function go(id) {
+  for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== id;
+  scrollTo(0, 0);
+  $(id).querySelector('[tabindex]')?.focus({ preventScroll: true });
+}
+let run = 0; // cancels a running slideshow or envelope when the person leaves
+for (const b of document.querySelectorAll('.back')) b.onclick = () => { run++; $('player').replaceChildren(); go('hub'); };
+
+/* ---------- Opening the gift ---------- */
+api({ action: 'names' }).then((r) => r.json()).then(({ to, from }) => {
+  $('hello').textContent = `Happy New Year, ${to}!`;
+  $('fromName').textContent = `${from} sent you a gift.`;
+}).catch((e) => { $('error').textContent = e.message; if (e.status === 404) $('form').hidden = true; });
+
+$('envelope').onclick = () => { if (!$('form').hidden) $('code').value.trim() ? $('form').requestSubmit() : $('code').focus(); };
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  if ($('go').disabled) return;
+  $('error').textContent = '';
+  $('go').disabled = true;
+  $('go').textContent = 'Opening…';
+  try {
+    const data = await (await api({ action: 'open', code: $('code').value })).json();
+    build(data);
+    $('form').hidden = true;
+    $('envelope').classList.add('opened');
+    if (!calm) for (let i = 0; i < 5; i++) setTimeout(launch, i * 180);
+    await wait(1900);
+    go('hub');
+  } catch (err) {
+    $('error').textContent = err.message;
+    $('go').disabled = false;
+    $('go').textContent = 'Open';
+    $('code').select();
+  }
+};
+
+function build({ to, from, message, photos, notes, song, pass }) {
+  $('title').textContent = `Happy New Year, ${to}!`;
+  $('words').replaceChildren(...message.split(/\n\s*\n/).map((t) => el('p', { textContent: t })));
+  $('by').textContent = `With love, ${from} ♡`;
+  notes.forEach((n, i) => { const p = el('p', { textContent: n }); p.style.animationDelay = `${.4 + i * .35}s`; $(i % 2 ? 'right' : 'left').append(p); });
+
+  const item = (label, html, open) => { const pic = el('span', { className: 'pic', innerHTML: html }); const b = el('button', { onclick: open }, pic, label); $('menu').append(el('li', {}, b)); return pic; };
+  item('My letter', envelope(), openLetter);
+  if (photos.length) {
+    const pic = item('Memories', '<svg viewBox="0 0 80 88"><g transform="rotate(-5 40 44)"><rect x="6" y="4" width="68" height="80" fill="#fffaf0"/><rect x="12" y="10" width="56" height="54" fill="#39407f"/><path d="M12 64L32 38L46 54L54 46L68 64Z" fill="#8f97de"/></g></svg>', () => openMemories(loading));
+    const loading = Promise.all(photos.map((caption, index) => api({ action: 'photo', pass, index }).then((r) => r.blob())
+      .then((b) => ({ src: URL.createObjectURL(b), caption: caption || `Memory no. ${index + 1}` })).catch(() => null)))
+      .then((all) => { const ok = all.filter(Boolean); if (ok[0]) pic.replaceChildren(el('img', { src: ok[0].src, alt: '' })); return ok; });
+  }
+  item('Flowers', bouquet, () => go('flowers'));
+  if (song) item('Our song', vinyl, () => openSong(song));
+}
+
+/* ---------- Letter ---------- */
+function openLetter() {
+  $('sheet').hidden = true;
+  $('letterEnv').hidden = false;
+  $('letterEnv').classList.remove('opened');
+  go('letter');
+}
+$('letterEnv').onclick = async () => {
+  const mine = ++run;
+  $('letterEnv').classList.add('opened');
+  await wait(1700);
+  if (mine !== run) return;
+  $('letterEnv').hidden = true;
+  $('sheet').hidden = false;
+};
+
+/* ---------- Memories ---------- */
+const polaroid = ({ src, caption }) => el('figure', { className: 'polaroid' }, el('img', { src, alt: caption }), el('figcaption', { textContent: caption }));
+async function openMemories(loading) {
+  const mine = ++run;
+  $('wall').replaceChildren();
+  $('memoryNote').textContent = 'Loading…';
+  go('memories');
+  const photos = await loading;
+  if (mine !== run) return;
+  $('memoryNote').textContent = photos.length ? 'The moments we carry into the new year' : 'The photos could not be loaded. Refresh the page and open your gift again.';
+  $('wall').replaceChildren(...photos.map(polaroid));
+  $('show').hidden = !photos.length;
+  $('show').focus({ preventScroll: true });
+  for (const p of photos) {
+    if (mine !== run) break;
+    $('show').replaceChildren(polaroid(p), el('small', { textContent: 'Tap for the next one' }));
+    await new Promise((r) => { const t = setTimeout(r, 3500); $('show').onclick = () => { clearTimeout(t); r(); }; });
+  }
+  $('show').hidden = true;
+  if (mine === run) $('memories').querySelector('h2').focus({ preventScroll: true });
+}
+
+/* ---------- Song ---------- */
+function openSong({ kind, id }) {
+  const yt = kind === 'youtube';
+  const frame = el('iframe', {
+    src: yt ? `https://www.youtube-nocookie.com/embed/${id}` : `https://open.spotify.com/embed/${id}`,
+    title: 'Our song', allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', referrerPolicy: 'strict-origin-when-cross-origin',
+  });
+  frame.style.cssText = yt ? 'aspect-ratio:16/9' : `height:${id.startsWith('track') ? 152 : 352}px`;
+  const link = el('a', { href: yt ? `https://youtu.be/${id}` : `https://open.spotify.com/${id}`, target: '_blank', rel: 'noopener', textContent: `Open in ${yt ? 'YouTube' : 'Spotify'}` });
+  $('player').replaceChildren(el('div', { className: 'vinyl', innerHTML: vinyl }), frame, link);
+  go('song');
 }
 </script>
 </body>

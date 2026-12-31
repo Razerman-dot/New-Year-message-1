@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PERIOD, checkCode, currentCode, isOwner, seal, unseal } from '../lib/gift.js';
 import { POST } from '../api/gift.js';
+import { POST as upload } from '../api/photo.js';
+import { parseSong } from '../lib/song.js';
+import { checkPass, makePass } from '../lib/gift.js';
 
 const S = 'x'.repeat(40), T = 1_800_000_000_000, MIN = 60_000;
 const words = { to: 'Zoë', from: 'Tunde', message: 'Happy New Year 🎉\n\nSee you soon' };
 
 test('a gift survives the round trip and hides its text', () => {
   const { gift } = seal(S, words, T);
-  assert.deepEqual(unseal(S, gift), { ...words, created: T });
+  assert.deepEqual(unseal(S, gift), { ...words, created: T, extras: {} });
   assert.ok(!Buffer.from(gift, 'base64url').includes('Tunde'));
 });
 
@@ -41,7 +44,10 @@ test('the API gives the message only for the right code, and the code only to th
   const { gift, owner, code } = made;
   assert.ok(isOwner(S, gift, owner));
   assert.deepEqual(await call({ action: 'names', gift }), [200, { to: 'Zoë', from: 'Tunde' }]);
-  assert.deepEqual(await call({ action: 'open', gift, code }), [200, words]);
+  const [status, opened] = await call({ action: 'open', gift, code });
+  const { pass, ...rest } = opened;
+  assert.equal(status, 200);
+  assert.deepEqual(rest, { ...words, photos: [], notes: [], song: null });
   assert.equal((await call({ action: 'code', gift, owner }))[1].code, code);
   for (const bad of [{ action: 'open', gift, code: 'AAAAA' }, { action: 'open', gift }, { action: 'code', gift }]) {
     const [status, body] = await call(bad);
@@ -50,4 +56,40 @@ test('the API gives the message only for the right code, and the code only to th
   }
   assert.equal((await call({ action: 'create', ...words, message: '  ' }))[0], 400);
   assert.equal((await call({ action: 'create', ...words, message: 'a'.repeat(1501) }))[0], 400);
+});
+
+test('photos are stored encrypted and only come back with a pass', async () => {
+  process.env.GIFT_SECRET = S;
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8]), Buffer.alloc(500, 'photo')]);
+  const send = (body) => upload(new Request('http://x', { method: 'POST', body }));
+  const ask = (body) => POST(new Request('http://x', { method: 'POST', body: JSON.stringify(body) }));
+  assert.equal((await send(Buffer.alloc(500))).status, 400);
+  assert.equal((await send(Buffer.alloc(900_001, 0xff))).status, 413);
+  const { id } = await (await send(jpeg)).json();
+  const file = new URL('../.data/' + id, import.meta.url);
+  const { readFile, rm } = await import('node:fs/promises');
+  assert.ok(!(await readFile(file)).includes('photophoto'));
+  const { gift, code } = await (await ask({ action: 'create', ...words, photos: [{ id, caption: ' Us ' }], notes: ['a', ' '], song: 'https://youtu.be/dQw4w9WgXcQ' })).json();
+  const opened = await (await ask({ action: 'open', gift, code })).json();
+  assert.deepEqual([opened.photos, opened.notes, opened.song], [['Us'], ['a'], { kind: 'youtube', id: 'dQw4w9WgXcQ' }]);
+  const got = await ask({ action: 'photo', gift, pass: opened.pass, index: 0 });
+  assert.deepEqual(Buffer.from(await got.arrayBuffer()), jpeg);
+  assert.equal((await ask({ action: 'photo', gift, index: 0 })).status, 403);
+  assert.equal((await ask({ action: 'photo', gift, pass: opened.pass, index: 1 })).status, 404);
+  assert.equal((await ask({ action: 'create', ...words, photos: [{ id: '../../secret' }] })).status, 400);
+  await rm(file);
+});
+
+test('a pass runs out after 10 minutes and works for one gift only', () => {
+  const pass = makePass(S, 'g', T);
+  assert.ok(checkPass(S, 'g', pass, T + 10 * MIN - 1));
+  assert.ok(!checkPass(S, 'g', pass, T + 10 * MIN));
+  assert.ok(!checkPass(S, 'h', pass, T));
+});
+
+test('only YouTube and Spotify songs are accepted', () => {
+  const yt = { kind: 'youtube', id: 'dQw4w9WgXcQ' };
+  for (const l of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3', 'youtu.be/dQw4w9WgXcQ?si=x', 'https://music.youtube.com/watch?v=dQw4w9WgXcQ', 'https://youtube.com/shorts/dQw4w9WgXcQ']) assert.deepEqual(parseSong(l), yt);
+  assert.deepEqual(parseSong('https://open.spotify.com/intl-fr/track/4uLU6hMCjMI75M1A2tKUQC?si=1'), { kind: 'spotify', id: 'track/4uLU6hMCjMI75M1A2tKUQC' });
+  for (const l of ['https://evil.com/watch?v=dQw4w9WgXcQ', 'javascript:alert(1)', 'hello', 'https://youtube.com/watch']) assert.equal(parseSong(l), null);
 });

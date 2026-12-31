@@ -2,20 +2,22 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { POST } from './api/gift.js';
+import * as gift from './api/gift.js';
+import * as photo from './api/photo.js';
 
 // Without GIFT_SECRET, links made here stop working when the server restarts.
 process.env.GIFT_SECRET ||= randomBytes(32).toString('hex');
+const apis = { '/api/gift': gift.POST, '/api/photo': photo.POST };
 const pages = { '/': 'index.html', '/gift': 'gift.html' };
 const port = process.env.PORT || 5180;
 
 createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
-  if (pathname === '/api/gift' && req.method === 'POST') {
+  if (apis[pathname] && req.method === 'POST') {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
-    const out = await POST(new Request('http://localhost/api/gift', { method: 'POST', body: Buffer.concat(chunks) }));
-    res.writeHead(out.status, Object.fromEntries(out.headers)).end(await out.text());
+    const out = await apis[pathname](new Request('http://localhost' + pathname, { method: 'POST', body: Buffer.concat(chunks) }));
+    res.writeHead(out.status, Object.fromEntries(out.headers)).end(Buffer.from(await out.arrayBuffer()));
   } else if (pages[pathname]) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(await readFile(new URL(pages[pathname], import.meta.url)));
   } else {
