@@ -56,7 +56,12 @@ test('the API gives the message only for the right code, and the code only to th
     assert.deepEqual(Object.keys(body), ['error']);
   }
   assert.equal((await call({ action: 'create', ...words, message: '  ' }))[0], 400);
-  assert.equal((await call({ action: 'create', ...words, message: 'a'.repeat(1501) }))[0], 400);
+  assert.equal((await call({ action: 'create', ...words, message: 'a'.repeat(200_001) }))[0], 400);
+  const long = 'Many words. '.repeat(9000).trim();
+  const [, big] = await call({ action: 'create', ...words, message: long, notes: ['n'.repeat(900)] });
+  const [, read] = await call({ action: 'open', gift: big.gift, code: big.code });
+  assert.equal(read.message, long);
+  assert.equal(read.notes[0].length, 900);
 });
 
 test('photos are stored encrypted and only come back with a pass', async () => {

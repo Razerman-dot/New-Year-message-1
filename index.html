@@ -21,7 +21,7 @@ main>p{margin:12px 0 28px}
 label{display:block;font-weight:600;margin-bottom:6px}
 .field{margin-bottom:18px}
 input,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #a77f8c;border-radius:12px;padding:11px 14px}
-textarea{min-height:170px;resize:vertical;display:block}
+textarea{min-height:170px;max-height:65vh;field-sizing:content;resize:vertical;display:block}
 .opt{font-weight:400;color:#7a4a5c}
 .unseen{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0}
 .unseen:focus-visible+label{outline:3px solid #b92f42;outline-offset:3px}
@@ -68,8 +68,8 @@ button:disabled{opacity:.6;cursor:default}
     <div class="field"><label for="from">Your name</label><input id="from" name="from" maxlength="40" required autocomplete="given-name"></div>
     <div class="field">
       <label for="message">Your message</label>
-      <textarea id="message" name="message" maxlength="1500" required></textarea>
-      <p class="hint" id="count">0 / 1500</p>
+      <textarea id="message" name="message" required></textarea>
+      <p class="hint" id="count"></p>
     </div>
     <div class="field">
       <strong>Photos <span class="opt" id="photoCount">(optional, up to 10)</span></strong>
@@ -81,7 +81,7 @@ button:disabled{opacity:.6;cursor:default}
     <div class="field">
       <label for="notes">Flower notes <span class="opt">(optional, one per line, up to 6)</span></label>
       <textarea id="notes" rows="3" style="min-height:96px" aria-describedby="notesHint"></textarea>
-      <p class="hint" id="notesHint">Short lines that appear around the bouquet, up to 120 characters each.</p>
+      <p class="hint" id="notesHint">These appear around the bouquet. Short lines look best.</p>
     </div>
     <div class="field">
       <label for="song">Your song <span class="opt">(optional)</span></label>
@@ -235,7 +235,7 @@ function drawPhotos() {
     const row = document.createElement('div'), img = new Image(), cap = document.createElement('input'), b = document.createElement('button');
     if (p.url) img.src = p.url;
     img.alt = '';
-    cap.maxLength = 40; cap.value = p.caption; cap.placeholder = `Memory no. ${i + 1}`;
+    cap.maxLength = 200; cap.value = p.caption; cap.placeholder = `Memory no. ${i + 1}`;
     cap.setAttribute('aria-label', `Caption for photo ${i + 1}`);
     cap.oninput = () => { p.caption = cap.value; };
     b.type = 'button'; b.className = 'plain'; b.textContent = 'Remove';
@@ -268,7 +268,10 @@ async function upload(p) {
   p.id = data.id;
 }
 
-const count = () => { $('count').textContent = `${$('message').value.length} / 1500`; };
+const count = () => {
+  const n = ($('message').value.match(/\S+/g) ?? []).length;
+  $('count').textContent = `${n.toLocaleString()} ${n === 1 ? 'word' : 'words'}`;
+};
 $('message').oninput = count;
 count();
 
@@ -283,7 +286,6 @@ $('form').onsubmit = async (e) => {
     const to = $('to').value.trim();
     const notes = $('notes').value.split('\n').map((n) => n.trim()).filter(Boolean);
     if (notes.length > 6) throw new Error('You can add up to 6 flower notes.');
-    if (notes.some((n) => n.length > 120)) throw new Error('Each flower note can be up to 120 characters.');
     const chosen = [...photos];
     const fresh = chosen.filter((p) => !p.id);
     for (const [i, p] of fresh.entries()) {

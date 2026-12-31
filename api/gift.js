@@ -12,8 +12,8 @@ function readExtras({ photos = [], notes = [], song = '' }) {
   if (photos.some((p) => !/^[\w-]{22}$/.test(p?.id))) return 'A photo did not upload properly. Add it again.';
   if (!Array.isArray(notes) || notes.length > 6) return 'You can add up to 6 flower notes.';
   const extras = {};
-  if (photos.length) extras.photos = photos.map((p) => ({ id: p.id, caption: clean(p.caption, 40) }));
-  const kept = notes.map((n) => clean(n, 120)).filter(Boolean);
+  if (photos.length) extras.photos = photos.map((p) => ({ id: p.id, caption: clean(p.caption, 200) }));
+  const kept = notes.map((n) => clean(n, 5000)).filter(Boolean);
   if (kept.length) extras.notes = kept;
   if (clean(song, 500)) {
     extras.song = parseSong(clean(song, 500));
@@ -54,7 +54,9 @@ export async function POST(request) {
     try {
       await save('gifts', link, Buffer.from(made.gift));
     } catch (e) {
-      console.error('Gift could not be stored, using a long link instead', e);
+      console.error('Gift could not be stored', e);
+      // A short gift can still travel inside the link. A long one would make a link that chat apps cut off.
+      if (made.gift.length > 4000) return reply(502, { error: 'Your gift could not be saved. Try again in a moment.' });
       link = made.gift;
     }
     return reply(200, { gift: link, owner: made.owner, ...currentCode(secret, made.gift, now, now) });

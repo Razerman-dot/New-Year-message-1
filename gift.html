@@ -81,6 +81,8 @@ main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:grid
 .reading #sheet{position:relative}
 #sheet::before{content:"";position:absolute;inset:0;z-index:-1;filter:url(#torn);box-shadow:inset 0 0 60px #7a4a1a,inset 0 0 14px #4a2809;
   background:linear-gradient(#0000 32.9%,#6b421a40 33.2%,#fff3 33.6%,#0000 34.4%,#0000 66%,#6b421a40 66.3%,#fff3 66.7%,#0000 67.5%),radial-gradient(circle at 84% 12%,#9a642855,#0000 17%),radial-gradient(circle at 10% 70%,#9a642844,#0000 22%),radial-gradient(circle at 60% 45%,#f3e0b2,#0000 60%),#dcbf87}
+/* Very tall letters: the torn filter is too heavy, so the same parchment is drawn once and its edges repeated */
+#sheet.tall::before{inset:-12px;filter:none;box-shadow:none;background:linear-gradient(#e6cd99,#e6cd99) center/calc(100% - 90px) calc(100% - 90px) no-repeat border-box border-box;border:70px solid #0000;border-image:var(--parchment) 70 fill/70px/0 round}
 #sheet .date{text-align:center;font-style:italic;font-size:.86em;color:#6b421a}
 #sheet .rule{display:block;width:150px;margin:8px auto 18px}
 #words p{margin-bottom:14px;white-space:pre-line;overflow-wrap:anywhere}
@@ -337,6 +339,8 @@ function build({ to, from, message, photos, notes, song, pass }) {
 const stage = $('stage'), sheet = $('sheet'), roll = $('roll');
 let moves = [];
 const move = (node, frames, options) => { const a = node.animate(frames, { fill: 'both', ...options }); moves.push(a); return a.finished.catch(() => {}); };
+const parchment = `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="900"><defs><filter id="t" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="15"/></filter><clipPath id="c"><rect x="14" y="14" width="532" height="872"/></clipPath></defs><g filter="url(#t)"><rect x="14" y="14" width="532" height="872" fill="#e6cd99"/><g clip-path="url(#c)"><rect x="8" y="8" width="544" height="884" fill="none" stroke="#7a4a1a" stroke-width="26" filter="url(#b)"/><rect x="14" y="14" width="532" height="872" fill="none" stroke="#4a2809" stroke-width="5" opacity=".45"/></g></g></svg>`;
+sheet.style.setProperty('--parchment', `url("data:image/svg+xml,${encodeURIComponent(parchment)}")`);
 const place = (x, y, k) => `translate(${x}px,${y}px) scale(${k})`;
 
 function openLetter() {
@@ -346,6 +350,7 @@ function openLetter() {
   stage.className = sheet.style.visibility = '';
   $('letterEnv').disabled = false;
   go('letter');
+  sheet.classList.toggle('tall', sheet.offsetHeight > 2200);
 }
 
 // The same sheet is used throughout: it slides out folded, grows to full size, then unrolls.
@@ -358,6 +363,7 @@ $('letterEnv').onclick = async () => {
     if (mine !== run) return;
     const unit = front.offsetWidth / 300, H = sheet.offsetHeight, k = 260 * unit / sheet.offsetWidth;
     const x = front.offsetLeft + 20 * unit - sheet.offsetLeft, fold = Math.min(H, 146 * unit / k);
+    const far = Math.min(H, fold + innerHeight); // a long letter unrolls past the screen, then is simply there
     const show = (h) => `inset(-30px -30px ${H - h}px -30px)`;
     sheet.style.visibility = 'visible';
     await move(sheet, [{ transform: place(x, 24 * unit, k), clipPath: show(fold) }, { transform: place(x, -22 * unit, k), clipPath: show(fold) }], { duration: 850, easing: 'ease-out' });
@@ -371,8 +377,8 @@ $('letterEnv').onclick = async () => {
     const dy = oldEnv.top - env.top;
     for (const half of [back, front]) move(half, [{ transform: `translateY(${dy}px)`, opacity: 1 }, { transform: `translateY(${dy + 170}px)`, opacity: 0 }], { duration: 800, easing: 'ease-in' });
     const start = place(oldSheet.left - now.left, oldSheet.top - now.top, k), end = place(0, 0, 1);
-    move(roll, [{ top: `${fold - 28}px`, opacity: 1 }, { top: `${fold - 28}px`, opacity: 1, offset: .4 }, { top: `${H - 30}px`, opacity: 1, offset: .93 }, { top: `${H - 30}px`, opacity: 0 }], { duration: 2600 });
-    await move(sheet, [{ transform: start, clipPath: show(fold), easing: 'ease-in-out' }, { transform: end, clipPath: show(fold), offset: .4 }, { transform: end, clipPath: show(H - 2), offset: .93 }, { transform: end, clipPath: show(H + 30) }], { duration: 2600 });
+    move(roll, [{ top: `${fold - 28}px`, opacity: 1 }, { top: `${fold - 28}px`, opacity: 1, offset: .4 }, { top: `${far - 30}px`, opacity: 1, offset: .93 }, { top: `${far - 30}px`, opacity: 0 }], { duration: 2600 });
+    await move(sheet, [{ transform: start, clipPath: show(fold), easing: 'ease-in-out' }, { transform: end, clipPath: show(fold), offset: .4 }, { transform: end, clipPath: show(far - 2), offset: .93 }, { transform: end, clipPath: show(H + 30) }], { duration: 2600 });
     if (mine !== run) return;
     for (const a of moves) a.cancel();
     moves = [];
