@@ -15,7 +15,7 @@ export async function POST(request) {
   if (bytes.length < 100 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return reply(400, { error: 'That file is not a photo.' });
   const id = randomBytes(16).toString('base64url');
   try {
-    await save(id, sealPhoto(secret, id, bytes));
+    await save('photos', id, sealPhoto(secret, id, bytes));
   } catch (e) {
     console.error('Photo upload failed', e);
     return reply(502, { error: 'A photo could not be saved. Try again.' });

@@ -42,7 +42,8 @@ test('the API gives the message only for the right code, and the code only to th
   };
   const [, made] = await call({ action: 'create', ...words });
   const { gift, owner, code } = made;
-  assert.ok(isOwner(S, gift, owner));
+  assert.match(gift, /^[A-Za-z0-9]{10}$/);
+  assert.equal((await call({ action: 'names', gift: 'AAAAAAAAAA' }))[0], 404);
   assert.deepEqual(await call({ action: 'names', gift }), [200, { to: 'Zoë', from: 'Tunde' }]);
   const [status, opened] = await call({ action: 'open', gift, code });
   const { pass, ...rest } = opened;
@@ -66,7 +67,7 @@ test('photos are stored encrypted and only come back with a pass', async () => {
   assert.equal((await send(Buffer.alloc(500))).status, 400);
   assert.equal((await send(Buffer.alloc(900_001, 0xff))).status, 413);
   const { id } = await (await send(jpeg)).json();
-  const file = new URL('../.data/' + id, import.meta.url);
+  const file = new URL('../.data/photos/' + id, import.meta.url);
   const { readFile, rm } = await import('node:fs/promises');
   assert.ok(!(await readFile(file)).includes('photophoto'));
   const { gift, code } = await (await ask({ action: 'create', ...words, photos: [{ id, caption: ' Us ' }], notes: ['a', ' '], song: 'https://youtu.be/dQw4w9WgXcQ' })).json();
@@ -92,4 +93,13 @@ test('only YouTube and Spotify songs are accepted', () => {
   for (const l of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3', 'youtu.be/dQw4w9WgXcQ?si=x', 'https://music.youtube.com/watch?v=dQw4w9WgXcQ', 'https://youtube.com/shorts/dQw4w9WgXcQ']) assert.deepEqual(parseSong(l), yt);
   assert.deepEqual(parseSong('https://open.spotify.com/intl-fr/track/4uLU6hMCjMI75M1A2tKUQC?si=1'), { kind: 'spotify', id: 'track/4uLU6hMCjMI75M1A2tKUQC' });
   for (const l of ['https://evil.com/watch?v=dQw4w9WgXcQ', 'javascript:alert(1)', 'hello', 'https://youtube.com/watch']) assert.equal(parseSong(l), null);
+});
+
+test('long links made before short ones still work', async () => {
+  process.env.GIFT_SECRET = S;
+  const ask = async (body) => (await POST(new Request('http://x', { method: 'POST', body: JSON.stringify(body) }))).json();
+  const { gift, owner } = seal(S, words);
+  assert.ok(isOwner(S, gift, owner));
+  const { code } = await ask({ action: 'code', gift, owner });
+  assert.equal((await ask({ action: 'open', gift, code })).message, words.message);
 });

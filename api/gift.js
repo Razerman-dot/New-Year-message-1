@@ -1,6 +1,6 @@
-import { LIMITS, checkCode, checkPass, currentCode, isOwner, makePass, seal, unseal, unsealPhoto } from '../lib/gift.js';
+import { LIMITS, checkCode, checkPass, currentCode, isId, isOwner, makePass, newId, seal, unseal, unsealPhoto } from '../lib/gift.js';
 import { parseSong } from '../lib/song.js';
-import { load } from '../lib/store.js';
+import { load, save } from '../lib/store.js';
 
 const reply = (status, body) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 
@@ -44,10 +44,26 @@ export async function POST(request) {
     if (typeof gift.extras === 'string') return reply(400, { error: gift.extras });
     const now = Date.now();
     const made = seal(secret, gift, now);
-    return reply(200, { ...made, ...currentCode(secret, made.gift, now, now) });
+    let link = newId();
+    try {
+      await save('gifts', link, Buffer.from(made.gift));
+    } catch (e) {
+      console.error('Gift could not be stored, using a long link instead', e);
+      link = made.gift;
+    }
+    return reply(200, { gift: link, owner: made.owner, ...currentCode(secret, made.gift, now, now) });
   }
 
-  const found = typeof input.gift === 'string' && input.gift.length < 12000 ? unseal(secret, input.gift) : null;
+  let token = typeof input.gift === 'string' && input.gift.length < 12000 ? input.gift : '';
+  if (isId(token)) {
+    try {
+      token = String((await load('gifts', token)) ?? '');
+    } catch (e) {
+      console.error('Gift could not be read', e);
+      return reply(502, { error: 'The gift could not be loaded. Try again in a moment.' });
+    }
+  }
+  const found = unseal(secret, token);
   if (!found) return reply(404, { error: 'This gift link is incomplete or damaged. Ask for the link again.' });
   const { to, from, message, created, extras } = found;
 
@@ -55,10 +71,10 @@ export async function POST(request) {
     case 'names':
       return reply(200, { to, from });
     case 'code':
-      if (!isOwner(secret, input.gift, input.owner)) return reply(403, { error: 'Only the sender can see the code.' });
-      return reply(200, currentCode(secret, input.gift, created));
+      if (!isOwner(secret, token, input.owner)) return reply(403, { error: 'Only the sender can see the code.' });
+      return reply(200, currentCode(secret, token, created));
     case 'open':
-      if (!checkCode(secret, input.gift, created, input.code)) {
+      if (!checkCode(secret, token, created, input.code)) {
         return reply(403, { error: `That code is wrong or has changed. Ask ${from} for the latest one.` });
       }
       return reply(200, {
@@ -66,13 +82,13 @@ export async function POST(request) {
         photos: (extras.photos ?? []).map((p) => p.caption),
         notes: extras.notes ?? [],
         song: extras.song ?? null,
-        pass: makePass(secret, input.gift),
+        pass: makePass(secret, token),
       });
     case 'photo': {
-      if (!checkPass(secret, input.gift, input.pass)) return reply(403, { error: 'Open the gift again to see the photos.' });
+      if (!checkPass(secret, token, input.pass)) return reply(403, { error: 'Open the gift again to see the photos.' });
       const photo = Number.isInteger(input.index) ? extras.photos?.[input.index] : null;
       try {
-        const raw = photo && (await load(photo.id));
+        const raw = photo && (await load('photos', photo.id));
         if (!raw) return reply(404, { error: 'That photo is missing.' });
         return new Response(unsealPhoto(secret, photo.id, raw), { headers: { 'content-type': 'image/jpeg', 'cache-control': 'no-store' } });
       } catch (e) {
