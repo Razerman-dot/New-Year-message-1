@@ -103,3 +103,28 @@ test('long links made before short ones still work', async () => {
   const { code } = await ask({ action: 'code', gift, owner });
   assert.equal((await ask({ action: 'open', gift, code })).message, words.message);
 });
+
+test('the sender can edit a gift: same link, same code, removed photos deleted', async () => {
+  process.env.GIFT_SECRET = S;
+  const ask = async (body) => { const r = await POST(new Request('http://x', { method: 'POST', body: JSON.stringify(body) })); return [r.status, await r.json()]; };
+  const photo = async (fill) => (await (await upload(new Request('http://x', { method: 'POST', body: Buffer.concat([Buffer.from([0xff, 0xd8]), Buffer.alloc(300, fill)]) }))).json()).id;
+  const [one, two] = [await photo('1'), await photo('2')];
+  const { existsSync } = await import('node:fs');
+  const there = (id) => existsSync(new URL('../.data/photos/' + id, import.meta.url));
+  const [, { gift, owner, code }] = await ask({ action: 'create', ...words, photos: [{ id: one }, { id: two, caption: 'Two' }], notes: ['hi'], song: 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC' });
+  const [, form] = await ask({ action: 'edit', gift, owner });
+  assert.equal(form.song, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC');
+  assert.deepEqual(form.photos.map((p) => p.id), [one, two]);
+  for (const action of ['edit', 'update']) assert.equal((await ask({ action, gift, owner: 'x', ...words }))[0], 403);
+  assert.equal((await ask({ action: 'update', gift, owner, ...words, message: '' }))[0], 400);
+  assert.ok(there(one));
+  for (const message of ['Changed', 'Changed twice']) {
+    const [status, again] = await ask({ action: 'update', gift, owner, ...form, message, photos: [form.photos[1]] });
+    assert.deepEqual([status, again.code], [200, code]);
+    const [, opened] = await ask({ action: 'open', gift, code });
+    assert.deepEqual([opened.message, opened.photos, opened.notes], [message, ['Two'], ['hi']]);
+  }
+  assert.deepEqual([there(one), there(two)], [false, true]);
+  const old = seal(S, words);
+  assert.equal((await ask({ action: 'update', gift: old.gift, owner: old.owner, ...words }))[0], 400);
+});

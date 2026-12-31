@@ -44,8 +44,10 @@ button:disabled{opacity:.6;cursor:default}
 .error:empty{display:none}
 #result section{margin-top:24px}
 #code{font:600 clamp(40px,13vw,60px)/1.1 ui-monospace,Consolas,monospace;letter-spacing:.06em;margin:6px 0}
-#saved ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
-#saved button{width:100%}
+#saved ul{list-style:none;margin:10px 0 0;padding:0;max-height:300px;overflow:auto}
+#saved li{display:flex;align-items:center;gap:8px;padding:9px 3px;border-top:1px solid #e3cdb9}
+#saved li span{flex:1;font-weight:600;overflow-wrap:anywhere}
+#saved button{padding:8px 16px;min-height:44px;font-size:15px;flex:none}
 </style>
 </head>
 <body>
@@ -53,7 +55,15 @@ button:disabled{opacity:.6;cursor:default}
   <h1>Send a New Year gift</h1>
   <p>Write your message, share the link, then give them the code to open it.</p>
 
+  <aside class="card" id="saved" hidden>
+    <h2>Your gifts</h2>
+    <p class="hint">Get a gift's latest code or change it. Saved in this browser only.</p>
+    <ul id="list"></ul>
+    <p class="error" id="savedError" role="alert"></p>
+  </aside>
+
   <form class="card" id="form">
+    <h2 id="formTitle" tabindex="-1" style="outline:0;margin-bottom:14px" hidden></h2>
     <div class="field"><label for="to">Who is it for?</label><input id="to" name="to" maxlength="40" required autocomplete="off"></div>
     <div class="field"><label for="from">Your name</label><input id="from" name="from" maxlength="40" required autocomplete="given-name"></div>
     <div class="field">
@@ -78,6 +88,7 @@ button:disabled{opacity:.6;cursor:default}
       <input id="song" inputmode="url" autocomplete="off" placeholder="YouTube or Spotify link">
     </div>
     <button class="wide" id="make">Create gift link</button>
+    <button class="plain wide" id="cancel" type="button" style="margin-top:10px" hidden>Cancel</button>
     <p class="error" id="formError" role="alert"></p>
   </form>
 
@@ -104,11 +115,6 @@ button:disabled{opacity:.6;cursor:default}
     <section><button class="plain wide" id="again">Write another gift</button></section>
   </article>
 
-  <aside class="card" id="saved" hidden>
-    <h2>Your gifts</h2>
-    <p class="hint">Saved in this browser only. Come back here for a gift's latest code.</p>
-    <ul id="list"></ul>
-  </aside>
 </main>
 <script type="module">
 const $ = (id) => document.getElementById(id);
@@ -160,10 +166,11 @@ function tick() {
 }
 setInterval(tick, 1000);
 
-function show(gift, code) {
+function show(gift, code, title = `${gift.to}'s gift is ready`) {
   current = gift; expires = 0; retryAt = 0;
   const link = `${location.origin}/gift#${gift.gift}`;
-  $('title').textContent = `${gift.to}'s gift is ready`;
+  $('title').textContent = title;
+  $('savedError').textContent = '';
   $('link').value = $('preview').href = link;
   $('whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(`I have a New Year gift for you. Open it here, then ask me for the code: ${link}`);
   $('code').textContent = '…';
@@ -172,17 +179,28 @@ function show(gift, code) {
   $('result').hidden = false;
   code ? setCode(code) : refresh();
   $('title').focus({ preventScroll: true });
-  scrollTo(0, 0);
+  $('result').scrollIntoView({ block: 'start' });
 }
 
 function drawList() {
   $('saved').hidden = !gifts.length;
   $('list').replaceChildren(...gifts.map((g) => {
-    const li = document.createElement('li'), b = document.createElement('button');
-    b.className = 'plain';
-    b.textContent = `Show ${g.to}'s code`;
-    b.onclick = () => show(g);
-    li.append(b);
+    const li = document.createElement('li'), name = document.createElement('span');
+    name.textContent = g.to;
+    const button = (text, label, run) => {
+      const b = document.createElement('button');
+      b.textContent = text;
+      b.setAttribute('aria-label', label);
+      b.onclick = () => run(b);
+      return b;
+    };
+    li.append(name, button('Show code', `Show code for ${g.to}`, () => { if (leaveForm()) { resetForm(); show(g); } }));
+    // Older gifts keep the message inside the link itself, so they cannot be changed.
+    if (g.gift.length === 10) {
+      const b = button('Edit', `Edit gift for ${g.to}`, (self) => edit(g, self));
+      b.className = 'plain';
+      li.append(b);
+    }
     return li;
   }));
 }
@@ -190,6 +208,7 @@ drawList();
 
 // Photos are shrunk here so they upload quickly, which also removes location data.
 let photos = [];
+let editing = null;
 async function shrink(file) {
   const src = URL.createObjectURL(file), img = new Image();
   img.src = src;
@@ -214,7 +233,8 @@ function drawPhotos() {
   $('pickLabel').hidden = photos.length >= 10;
   $('photos').replaceChildren(...photos.map((p, i) => {
     const row = document.createElement('div'), img = new Image(), cap = document.createElement('input'), b = document.createElement('button');
-    img.src = p.url; img.alt = '';
+    if (p.url) img.src = p.url;
+    img.alt = '';
     cap.maxLength = 40; cap.value = p.caption; cap.placeholder = `Memory no. ${i + 1}`;
     cap.setAttribute('aria-label', `Caption for photo ${i + 1}`);
     cap.oninput = () => { p.caption = cap.value; };
@@ -256,43 +276,88 @@ $('form').onsubmit = async (e) => {
   e.preventDefault();
   $('formError').textContent = '';
   $('make').disabled = true;
-  $('make').textContent = 'Creating…';
+  const target = editing;
+  $('cancel').disabled = true;
+  $('make').textContent = target ? 'Saving…' : 'Creating…';
   try {
     const to = $('to').value.trim();
     const notes = $('notes').value.split('\n').map((n) => n.trim()).filter(Boolean);
     if (notes.length > 6) throw new Error('You can add up to 6 flower notes.');
     if (notes.some((n) => n.length > 120)) throw new Error('Each flower note can be up to 120 characters.');
     const chosen = [...photos];
-    for (const [i, p] of chosen.entries()) {
-      $('make').textContent = `Uploading photo ${i + 1} of ${chosen.length}…`;
+    const fresh = chosen.filter((p) => !p.id);
+    for (const [i, p] of fresh.entries()) {
+      $('make').textContent = `Uploading photo ${i + 1} of ${fresh.length}…`;
       await upload(p);
     }
-    $('make').textContent = 'Creating…';
+    $('make').textContent = target ? 'Saving…' : 'Creating…';
     const { gift, owner, code, msLeft } = await api({
-      action: 'create', to, from: $('from').value, message: $('message').value, notes, song: $('song').value,
+      ...(target ? { action: 'update', gift: target.gift, owner: target.owner } : { action: 'create' }), to, from: $('from').value, message: $('message').value, notes, song: $('song').value,
       photos: chosen.map(({ id, caption }) => ({ id, caption })),
     });
-    const made = { to, gift, owner };
-    gifts.unshift(made);
+    const made = target ?? { gift, owner };
+    made.to = to;
+    if (!target) gifts.unshift(made);
     try { localStorage.setItem(KEY, JSON.stringify(gifts)); } catch {}
     drawList();
-    show(made, { code, msLeft });
+    resetForm();
+    show(made, { code, msLeft }, target ? `${to}'s gift is updated` : undefined);
   } catch (err) { $('formError').textContent = err.message; }
-  $('make').disabled = false;
-  $('make').textContent = 'Create gift link';
+  $('make').disabled = $('cancel').disabled = false;
+  $('make').textContent = editing ? 'Save changes' : 'Create gift link';
 };
 
-$('again').onclick = () => {
+function resetForm() {
+  editing = null;
+  $('to').value = $('message').value = $('notes').value = $('song').value = '';
+  photos = [];
+  $('photoError').textContent = $('formError').textContent = '';
+  $('formTitle').hidden = $('cancel').hidden = true;
+  $('make').textContent = 'Create gift link';
+  drawPhotos();
+  count();
+}
+function openForm() {
   current = null;
   $('result').hidden = true;
   $('form').hidden = false;
-  $('to').value = $('message').value = $('notes').value = $('song').value = '';
-  photos = [];
-  $('photoError').textContent = '';
-  drawPhotos();
-  count();
-  $('to').focus();
-};
+}
+// Asks before throwing away something half written.
+function leaveForm() {
+  if ($('make').disabled) return false;
+  const started = !$('form').hidden && (editing || $('message').value.trim() || photos.length);
+  return !started || confirm(editing ? 'Leave without saving your changes?' : 'Leave this message? What you have written will be lost.');
+}
+
+async function edit(gift, button) {
+  if (!leaveForm()) return;
+  $('savedError').textContent = '';
+  button.disabled = true;
+  try {
+    const data = await api({ action: 'edit', gift: gift.gift, owner: gift.owner });
+    const pictures = await Promise.all(data.photos.map(async ({ id, caption }, index) => {
+      const r = await fetch('/api/gift', { method: 'POST', body: JSON.stringify({ action: 'photo', gift: gift.gift, pass: data.pass, index }) }).catch(() => null);
+      return { id, caption, url: r?.ok ? URL.createObjectURL(await r.blob()) : '' };
+    }));
+    resetForm();
+    openForm();
+    editing = gift;
+    for (const field of ['to', 'from', 'message', 'song']) $(field).value = data[field];
+    $('notes').value = data.notes.join('\n');
+    photos = pictures;
+    $('formTitle').textContent = `Edit ${data.to}'s gift`;
+    $('formTitle').hidden = $('cancel').hidden = false;
+    $('make').textContent = 'Save changes';
+    drawPhotos();
+    count();
+    $('form').scrollIntoView({ block: 'start' });
+    $('formTitle').focus({ preventScroll: true });
+  } catch (e) { $('savedError').textContent = e.message; }
+  button.disabled = false;
+}
+
+$('cancel').onclick = () => { resetForm(); scrollTo(0, 0); };
+$('again').onclick = () => { resetForm(); openForm(); $('form').scrollIntoView({ block: 'start' }); $('to').focus({ preventScroll: true }); };
 
 async function copy(button, text) {
   const label = button.dataset.label ||= button.textContent;
