@@ -23,10 +23,14 @@ label{display:block;font-weight:600;margin-bottom:6px}
 input,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #a77f8c;border-radius:12px;padding:11px 14px}
 textarea{min-height:170px;resize:vertical;display:block}
 .opt{font-weight:400;color:#7a4a5c}
+.unseen{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0}
+.unseen:focus-visible+label{outline:3px solid #b92f42;outline-offset:3px}
+#pickLabel{margin:6px 0 0}
 #photos{display:grid;gap:10px;margin-top:10px}
 #photos div{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center}
 #photos img{width:56px;height:56px;object-fit:cover;border-radius:8px}
-#photos button{padding:10px 16px;font-size:15px}
+#photos button{padding:10px 14px;font-size:15px}
+#photos input{padding:11px 10px;font-size:16px}
 .hint{font-size:14px;color:#7a4a5c}
 #count{text-align:right;margin-top:4px}
 button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border:0;border-radius:99px;background:#ffc64d;color:#3a0a22;font:600 17px Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}
@@ -58,8 +62,9 @@ button:disabled{opacity:.6;cursor:default}
       <p class="hint" id="count">0 / 1500</p>
     </div>
     <div class="field">
-      <label for="pick">Photos <span class="opt">(optional, up to 10)</span></label>
-      <input id="pick" type="file" accept="image/*" multiple>
+      <strong>Photos <span class="opt" id="photoCount">(optional, up to 10)</span></strong>
+      <input class="unseen" id="pick" type="file" accept="image/*" multiple aria-describedby="photoCount">
+      <label class="btn plain wide" for="pick" id="pickLabel">Add photos</label>
       <div id="photos"></div>
       <p class="error" id="photoError" role="alert"></p>
     </div>
@@ -204,6 +209,9 @@ async function shrink(file) {
   throw new Error('too large');
 }
 function drawPhotos() {
+  $('photoCount').textContent = photos.length ? `(${photos.length} of 10 added)` : '(optional, up to 10)';
+  $('pickLabel').textContent = photos.length ? 'Add more photos' : 'Add photos';
+  $('pickLabel').hidden = photos.length >= 10;
   $('photos').replaceChildren(...photos.map((p, i) => {
     const row = document.createElement('div'), img = new Image(), cap = document.createElement('input'), b = document.createElement('button');
     img.src = p.url; img.alt = '';
