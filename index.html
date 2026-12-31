@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Year gift message</title>
+<meta name="claude:search" content="A digital New Year greeting page. The person taps a wrapped gift box, the lid flies off, fireworks burst and a personal letter opens. Festive wine red night sky with gold ribbon and coral. Also called an e-card, surprise link or digital gift card.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#4a0d2b;color:#fff3e2;font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+button{font:600 17px Figtree,system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid #fff3e2;outline-offset:4px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+main{min-height:100%;display:grid;place-items:center;padding:24px 16px 48px;background:linear-gradient(#2b0720,#6d1537 70%,#a52a3f)}
+#start{text-align:center;width:100%;max-width:480px}
+#start h1{font-size:clamp(36px,10vw,52px)}
+#start p{margin:12px 0 0}
+#box{display:block;width:min(82vw,350px);margin:8px auto 0;padding:0;border:0;background:none;border-radius:24px;animation:bob 2.4s ease-in-out infinite}
+#box svg{display:block;width:100%;overflow:visible}
+#lid{transition:transform .8s cubic-bezier(.2,.8,.3,1),opacity .8s}
+.open #lid{transform:translate(70px,-240px) rotate(32deg);opacity:0}
+.open #box{animation:none}
+#glow{opacity:0;transition:opacity .5s}.open #glow{opacity:1}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+.cta{display:inline-block;background:#ffc64d;color:#3a0a22;border:0;border-radius:99px;padding:13px 28px;min-height:48px}
+#start .cta{margin-top:20px}
+</style>
+<main>
+<section id="start">
+  <h1>Ada, this one is for you</h1>
+  <p>Chidi sent you a New Year gift.</p>
+  <button id="box" aria-label="Open the gift box">
+    <svg viewBox="0 0 340 320" aria-hidden="true">
+      <defs>
+        <linearGradient id="g1" x2="1"><stop stop-color="#ff7d61"/><stop offset="1" stop-color="#e84c4f"/></linearGradient>
+        <linearGradient id="g2" x2="1"><stop stop-color="#ffdc85"/><stop offset="1" stop-color="#f2a92e"/></linearGradient>
+        <linearGradient id="g3" y1="1" x2="0" y2="0"><stop stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>
+      </defs>
+      <ellipse cx="180" cy="302" rx="140" ry="13" fill="#3a0a22" opacity=".5"/>
+      <path id="glow" d="M62 150L0-60H340L278 150Z" fill="url(#g3)"/>
+      <path d="M52 144H288V286Q288 300 274 300H66Q52 300 52 286Z" fill="url(#g1)"/>
+      <path d="M222 144H288V286Q288 300 274 300H222Z" fill="#b92f42" opacity=".45"/>
+      <path d="M52 144H288V160H52Z" fill="#8f1f38" opacity=".5"/>
+      <path d="M148 144H192V300H148Z" fill="url(#g2)"/>
+      <g id="lid">
+        <path d="M170 98C130 18 58 24 70 66C78 96 130 100 170 98Z" fill="url(#g2)"/>
+        <path d="M170 98C210 18 282 24 270 66C262 96 210 100 170 98Z" fill="#f2a92e"/>
+        <path d="M158 92C130 54 92 50 94 66C98 82 130 90 158 92ZM182 92C210 54 248 50 246 66C242 82 210 90 182 92Z" fill="#b8691b"/>
+        <rect x="38" y="98" width="264" height="50" rx="9" fill="url(#g1)"/>
+        <path d="M226 98H293Q302 98 302 107V139Q302 148 293 148H226Z" fill="#b92f42" opacity=".4"/>
+        <path d="M146 98H194V148H146Z" fill="url(#g2)"/>
+        <rect x="150" y="78" width="40" height="30" rx="11" fill="#ffe3a0"/>
+      </g>
+    </svg>
+  </button>
+  <button class="cta" id="go">Open your gift</button>
+</section>
+
+<style>
+#card{width:100%;max-width:520px;background:#fff6e8;color:#3a0a22;border-radius:20px;overflow:hidden;box-shadow:0 24px 0 -12px #3a0a2266;animation:rise .8s cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{transform:translateY(80px) scale(.92);opacity:0}}
+#card header{background:#e84c4f;color:#fff;text-align:center;padding:28px 20px 24px}
+#card header b{display:block;font:600 clamp(84px,25vw,128px)/.95 Fraunces,Georgia,serif;color:#ffe3a0}
+#card h2{font-size:clamp(28px,7vw,36px)}
+#msg{padding:26px 24px 28px}
+#msg p{margin:0 0 14px}
+#msg .by{font:600 24px/1.2 Fraunces,Georgia,serif;margin:20px 0 22px}
+#msg .cta{width:100%}
+#msg small{display:block;margin-top:16px;font-size:14px;color:#7a4a5c;text-align:center}
+</style>
+<article id="card" hidden>
+  <header><b>2027</b><h2 id="hi" tabindex="-1" style="outline:0">Happy New Year, Ada</h2></header>
+  <div id="msg">
+    <p>Thank you for everything this year. You stood by me on the good days and on the hard days too.</p>
+    <p>I pray this new year brings you good health, peace of mind, and money that does not finish.</p>
+    <p>May every door you knock on open for you.</p>
+    <p class="by">With love, Chidi</p>
+    <button class="cta" id="more">More fireworks</button>
+    <small>Demo. The names and message are samples.</small>
+  </div>
+</article>
+</main>
+<canvas id="sky" aria-hidden="true"></canvas>
+<script>
+{
+const $=i=>document.getElementById(i),c=$('sky'),x=c.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cols=['#ffc64d','#ff7d61','#fff3e2','#ff9ecb','#7fe0d2'];
+let bits=[],on=false,opened=false;
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;x.setTransform(d,0,0,d,0,0)};
+size();addEventListener('resize',size);
+const burst=(px,py)=>{const k=cols[Math.random()*cols.length|0];
+  for(let i=0;i<60;i++){const a=Math.random()*6.283,s=1+Math.random()*5;
+    bits.push({x:px,y:py,a:Math.cos(a)*s,b:Math.sin(a)*s,l:1,k:i%4?k:'#fff3e2',r:1.5+Math.random()*2.5})}
+  if(!on){on=true;requestAnimationFrame(tick)}};
+const tick=()=>{x.clearRect(0,0,innerWidth,innerHeight);
+  for(const p of bits){p.x+=p.a;p.y+=p.b;p.a*=.975;p.b=p.b*.975+.05;p.l-=.013;
+    x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.k;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}
+  x.globalAlpha=1;bits=bits.filter(p=>p.l>0);
+  if(bits.length)requestAnimationFrame(tick);else{on=false;x.clearRect(0,0,innerWidth,innerHeight)}};
+const show=n=>{if(calm)return;for(let i=0;i<n;i++)setTimeout(()=>burst(innerWidth*(.12+Math.random()*.76),innerHeight*(.1+Math.random()*.45)),i*260)};
+const open=()=>{if(opened)return;opened=true;$('start').classList.add('open');show(8);
+  setTimeout(()=>{$('start').hidden=true;$('card').hidden=false;$('hi').focus({preventScroll:true});scrollTo(0,0)},calm?0:1000)};
+$('box').onclick=open;$('go').onclick=open;$('more').onclick=()=>show(6);
+}
+</script>
+</body>
+</html>
