@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PERIOD, checkCode, currentCode, isOwner, seal, unseal } from '../lib/gift.js';
+import { checkCode, codeFor, isOwner, seal, unseal } from '../lib/gift.js';
 import { POST } from '../api/gift.js';
 import { POST as upload } from '../api/photo.js';
 import { parseSong } from '../lib/song.js';
@@ -22,16 +22,16 @@ test('damaged links and links from another server are refused', () => {
   assert.equal(unseal('y'.repeat(40), gift), null);
 });
 
-test('the code holds for 15 minutes, then changes, with one minute of grace', () => {
+test('each gift has one permanent code', () => {
   const { gift } = seal(S, words, T);
-  const first = currentCode(S, gift, T, T);
-  assert.equal(first.msLeft, 15 * MIN);
-  assert.match(first.code, /^[A-HJ-NP-Z2-9]{6}$/);
-  assert.equal(currentCode(S, gift, T, T + PERIOD - 1).code, first.code);
-  assert.notEqual(currentCode(S, gift, T, T + PERIOD).code, first.code);
-  assert.ok(checkCode(S, gift, T, first.code, T + PERIOD + MIN - 1));
-  assert.ok(!checkCode(S, gift, T, first.code, T + PERIOD + MIN));
-  assert.ok(checkCode(S, gift, T, ` ${first.code.slice(0, 3).toLowerCase()}-${first.code.slice(3)} `, T));
+  const code = codeFor(S, gift);
+  assert.match(code, /^[A-HJ-NP-Z2-9]{6}$/);
+  assert.equal(codeFor(S, gift), code);
+  assert.notEqual(codeFor(S, seal(S, words, T).gift), code);
+  assert.ok(checkCode(S, gift, ` ${code.slice(0, 3).toLowerCase()}-${code.slice(3)} `));
+  assert.ok(!checkCode(S, gift, 'AAAAAA'));
+  // The first code from when codes still changed, so gifts already sent keep working.
+  assert.equal(codeFor('k'.repeat(40), 'fixed-token'), '97BJMU');
 });
 
 test('the API gives the message only for the right code, and the code only to the sender', async () => {

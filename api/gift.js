@@ -1,4 +1,4 @@
-import { LIMITS, checkCode, checkPass, currentCode, isId, isOwner, makePass, newId, seal, unseal, unsealPhoto } from '../lib/gift.js';
+import { LIMITS, checkCode, checkPass, codeFor, isId, isOwner, makePass, newId, seal, unseal, unsealPhoto } from '../lib/gift.js';
 import { parseSong, songLink } from '../lib/song.js';
 import { load, remove, save } from '../lib/store.js';
 
@@ -48,8 +48,7 @@ export async function POST(request) {
   if (input.action === 'create') {
     const gift = readGift(input);
     if (typeof gift === 'string') return reply(400, { error: gift });
-    const now = Date.now();
-    const made = seal(secret, gift, now);
+    const made = seal(secret, gift);
     let link = newId();
     try {
       await save('gifts', link, Buffer.from(made.gift));
@@ -59,7 +58,7 @@ export async function POST(request) {
       if (made.gift.length > 4000) return reply(502, { error: 'Your gift could not be saved. Try again in a moment.' });
       link = made.gift;
     }
-    return reply(200, { gift: link, owner: made.owner, ...currentCode(secret, made.gift, now, now) });
+    return reply(200, { gift: link, owner: made.owner, code: codeFor(secret, made.gift) });
   }
 
   // Codes and the sender's key come from the first version (root), so an edit does not change them.
@@ -84,7 +83,7 @@ export async function POST(request) {
       return reply(200, { to, from });
     case 'code':
       if (!isOwner(secret, root, input.owner)) return reply(403, { error: 'Only the sender can see the code.' });
-      return reply(200, currentCode(secret, root, created));
+      return reply(200, { code: codeFor(secret, root) });
     case 'edit':
       if (!isOwner(secret, root, input.owner)) return reply(403, { error: 'Only the sender can edit this gift.' });
       return reply(200, { to, from, message, photos: extras.photos ?? [], notes: extras.notes ?? [], song: songLink(extras.song), pass: makePass(secret, root) });
@@ -102,11 +101,11 @@ export async function POST(request) {
       const kept = new Set((changed.extras.photos ?? []).map((p) => p.id));
       await Promise.all((extras.photos ?? []).filter((p) => !kept.has(p.id))
         .map((p) => remove('photos', p.id).catch((e) => console.error('Old photo was not deleted', e))));
-      return reply(200, currentCode(secret, root, created));
+      return reply(200, { code: codeFor(secret, root) });
     }
     case 'open':
-      if (!checkCode(secret, root, created, input.code)) {
-        return reply(403, { error: `That code is wrong or has changed. Ask ${from} for the latest one.` });
+      if (!checkCode(secret, root, input.code)) {
+        return reply(403, { error: `That code is not right. Check it, or ask ${from} for it again.` });
       }
       return reply(200, {
         to, from, message,

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Send a New Year gift message</title>
-<meta name="description" content="Write a New Year message, share the link, and unlock it with a code that changes every 15 minutes.">
+<meta name="description" content="Write a New Year message, share the link, and unlock it with a secret code.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Figtree:wght@400;600&display=swap">
 <style>
@@ -57,7 +57,7 @@ button:disabled{opacity:.6;cursor:default}
 
   <aside class="card" id="saved" hidden>
     <h2>Your gifts</h2>
-    <p class="hint">Get a gift's latest code or change it. Saved in this browser only.</p>
+    <p class="hint">See a gift's code or change the gift. Saved in this browser only.</p>
     <ul id="list"></ul>
     <p class="error" id="savedError" role="alert"></p>
   </aside>
@@ -105,7 +105,7 @@ button:disabled{opacity:.6;cursor:default}
     <section>
       <strong>2. Give them this code when they are ready</strong>
       <p id="code"></p>
-      <p class="hint" id="timer"></p>
+      <p class="hint">This code never changes.</p>
       <div class="row">
         <button id="copyCode">Copy code</button>
         <a class="btn plain" id="preview" target="_blank" rel="noopener">Preview gift</a>
@@ -121,7 +121,7 @@ const $ = (id) => document.getElementById(id);
 const KEY = 'new-year-gifts';
 let gifts = [];
 try { gifts = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
-let current = null, expires = 0, loading = false, retryAt = 0;
+let current = null;
 
 async function api(body) {
   let r;
@@ -133,51 +133,35 @@ async function api(body) {
   return data;
 }
 
-function setCode({ code, msLeft }) {
+function setCode(code) {
   $('code').textContent = `${code.slice(0, 3)}-${code.slice(3)}`;
-  expires = Date.now() + msLeft;
   $('codeError').textContent = '';
-  tick();
 }
 
-async function refresh() {
-  if (loading || !current) return;
-  loading = true;
+async function loadCode() {
   const asked = current;
   try {
-    const data = await api({ action: 'code', gift: asked.gift, owner: asked.owner });
-    if (asked === current) setCode(data);
+    const { code } = await api({ action: 'code', gift: asked.gift, owner: asked.owner });
+    if (asked === current) setCode(code);
   } catch (e) {
-    if (asked === current) {
-      $('code').textContent = '…';
-      $('timer').textContent = '';
-      $('codeError').textContent = e.message;
-      retryAt = Date.now() + 10000;
-    }
-  } finally { loading = false; }
+    if (asked !== current) return;
+    $('codeError').textContent = e.message;
+    setTimeout(() => { if (asked === current) loadCode(); }, 10000);
+  }
 }
-
-function tick() {
-  if (!current) return;
-  const left = expires - Date.now();
-  if (left <= 0) { if (Date.now() >= retryAt) refresh(); return; }
-  const s = Math.ceil(left / 1000);
-  $('timer').textContent = `Changes in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-setInterval(tick, 1000);
 
 function show(gift, code, title = `${gift.to}'s gift is ready`) {
-  current = gift; expires = 0; retryAt = 0;
+  current = gift;
   const link = `${location.origin}/gift#${gift.gift}`;
   $('title').textContent = title;
   $('savedError').textContent = '';
   $('link').value = $('preview').href = link;
   $('whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(`I have a New Year gift for you. Open it here, then ask me for the code: ${link}`);
   $('code').textContent = '…';
-  $('timer').textContent = $('codeError').textContent = '';
+  $('codeError').textContent = '';
   $('form').hidden = true;
   $('result').hidden = false;
-  code ? setCode(code) : refresh();
+  code ? setCode(code) : loadCode();
   $('title').focus({ preventScroll: true });
   $('result').scrollIntoView({ block: 'start' });
 }
@@ -293,7 +277,7 @@ $('form').onsubmit = async (e) => {
       await upload(p);
     }
     $('make').textContent = target ? 'Saving…' : 'Creating…';
-    const { gift, owner, code, msLeft } = await api({
+    const { gift, owner, code } = await api({
       ...(target ? { action: 'update', gift: target.gift, owner: target.owner } : { action: 'create' }), to, from: $('from').value, message: $('message').value, notes, song: $('song').value,
       photos: chosen.map(({ id, caption }) => ({ id, caption })),
     });
@@ -303,7 +287,7 @@ $('form').onsubmit = async (e) => {
     try { localStorage.setItem(KEY, JSON.stringify(gifts)); } catch {}
     drawList();
     resetForm();
-    show(made, { code, msLeft }, target ? `${to}'s gift is updated` : undefined);
+    show(made, code, target ? `${to}'s gift is updated` : undefined);
   } catch (err) { $('formError').textContent = err.message; }
   $('make').disabled = $('cancel').disabled = false;
   $('make').textContent = editing ? 'Save changes' : 'Create gift link';
